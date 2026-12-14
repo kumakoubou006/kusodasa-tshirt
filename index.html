@@ -206,6 +206,10 @@ label.f input,label.f select{font:700 16px/1.3 system-ui,sans-serif;padding:11px
  #hist button{width:80px}
  footer{padding-bottom:16px}
 }
+.devbox{border:3px dashed #e3122d;border-radius:12px;padding:10px 12px;background:#fff0f0;display:grid;gap:6px}
+.devtag{margin:0;justify-self:start;background:#e3122d;color:#fff;font:400 13px/1 "Dela Gothic One",sans-serif;padding:5px 10px;border-radius:6px}
+.devnote{margin:0;font-size:13px}
+.devbox[hidden]{display:none!important}
 #msg{margin:0;min-height:1.5em;font:400 14px "DotGothic16",monospace;background:var(--k);color:var(--g);padding:6px 10px;border-radius:8px}
 </style>
   <div class="side">
@@ -806,6 +810,12 @@ function draw(s){
 
 /* ================= 状態とUI ================= */
 let img=null,state=null,token=0;const hist=[];
+/* ================= 裏モード（合言葉で開く開発者モード） ================= */
+const DEV=true,UNLOCK=100;let devRar=-1;
+/* 英文の種類 → 出せるレア度：短い語句 N/R、並 R/SR、上 SR/SSR、特上 SSR/UR */
+const devOk=(s,t)=>{const k=s.kind==='sent'?s.tier+1:0;return[[0],[0,1],[1,2],[2,3],[3]][t].includes(k)};
+const devTry=f=>{let s;for(let i=0;i<400;i++){s=f();if(devRar<0||devOk(s,devRar))break}return s};
+/* ==================================================================== */
 const RAR=[['N','#8a8f98','★'],['R','#2f7bff','★★'],['SR','#b14cff','★★★'],['SSR','#ffb800','★★★★'],['UR','#ff2d95','★★★★★']];
 const fontsReady=new Promise(r=>{const l=$('gf');if(l.sheet)r();else{l.onload=r;l.onerror=r}setTimeout(r,4000)});
 /* スマホ：画面の高さ・操作バー・カードの高さを測って、景品とカードが1画面に収まる大きさにする */
@@ -853,7 +863,7 @@ let count=0;try{count=+localStorage.getItem('kusodasa-count')||0}catch(e){}
 function showCount(){$('cnt').innerHTML=String(count).padStart(4,'0').split('').map(d=>`<span>${d}</span>`).join('')}
 showCount();
 /* レア度：短い語句 N/R、文章型 並 R/SR・上 SR/SSR・特上 SSR/UR */
-function rollRar(s){const x=R();s.rar=s.kind!=='sent'?(x<.7?0:1):s.tier===2?(x<.7?3:4):s.tier===1?(x<.6?2:3):(x<.6?1:2)}
+function rollRar(s){if(DEV&&devRar>=0&&devOk(s,devRar)){s.rar=devRar;return}const x=R();s.rar=s.kind!=='sent'?(x<.7?0:1):s.tier===2?(x<.7?3:4):s.tier===1?(x<.6?2:3):(x<.6?1:2)}
 function ticker(s){
   const g=pick(GIDS),parts=['★☆★ クソダサTシャツ製造機へようこそ！ ★☆★',s?`最新の景品：「${s.mainText}」＝${s.mainJa}`:'',`本日のラッキージャンル：${GEN[g].name}`,'1回0円・何回でも回せます','文章が出たら当たり！ URは特上の文章からしか出ない'].filter(Boolean).join('　　');
   $('tick').textContent=parts+'　　　　'+parts+'　　　　';
@@ -878,14 +888,16 @@ async function pull(make){
   await sleep(650);veil.classList.remove('on','open');mach.classList.remove('turn','fall');
   finish(s);
 }
-function finish(s){spinning=false;if(matchMedia('(max-width:600px)').matches){const c=document.querySelector('.card').getBoundingClientRect().bottom,d=document.querySelector('.dock').getBoundingClientRect().top;if(c>d-6)scrollBy({top:c-d+10,behavior:RM.matches?'auto':'smooth'})}['gacha','rText','rDesign','main','sub','copy','shareImg','save'].forEach(id=>$(id).disabled=false);ticker(s);msg(`${RAR[s.rar][0]}が出ました！ 「${s.mainText}」`)}
-function gacha(){pull(()=>{const s=rollDesign(pickG());s.img=img;s.cut=imgCut;rollText(s);return s})}
+function finish(s){spinning=false;if(matchMedia('(max-width:600px)').matches){const c=document.querySelector('.card').getBoundingClientRect().bottom,d=document.querySelector('.dock').getBoundingClientRect().top;if(c>d-6)scrollBy({top:c-d+10,behavior:RM.matches?'auto':'smooth'})}['gacha','rText','rDesign','main','sub','copy','shareImg','save'].forEach(id=>$(id).disabled=false);if(DEV&&devRar>=0&&s.rar!==devRar)finishMsg=`※指定した${RAR[devRar][0]}は、この英文では出せないため通常の抽選になりました`;
+  ticker(s);msg(`${RAR[s.rar][0]}が出ました！ 「${s.mainText}」`+finishMsg);finishMsg=''}
+let finishMsg='';
+function gacha(){pull(()=>devTry(()=>{const s=rollDesign(pickG());s.img=img;s.cut=imgCut;rollText(s);return s}))}
 $('gacha').addEventListener('click',gacha);
-$('rText').addEventListener('click',()=>pull(()=>{const s={...state,x:{}};const keep={dates:state.x.dates};rollText(s);s.x={...keep,...s.x};return s}));
+$('rText').addEventListener('click',()=>pull(()=>devTry(()=>{const s={...state,x:{}};const keep={dates:state.x.dates};rollText(s);s.x={...keep,...s.x};return s})));
 $('rDesign').addEventListener('click',()=>pull(()=>{const g0=$('genre').value||state.g;const s=rollDesign(g0,state.x);s.img=img;s.cut=imgCut;if(g0===state.g){for(const k of['mainText','mainJa','subText','subJa','manual','kind','tier'])s[k]=state[k]}else rollText(s);return s}));
 $('genre').addEventListener('change',()=>{const v=$('genre').value;msg(v?`ジャンルを「${GEN[v].name}」に固定しました。ガチャる！を押してね`:'ジャンルを全ジャンルから抽選に戻しました')});
 let deb;
-const onEdit=()=>{state.mainText=$('main').value;state.subText=$('sub').value;state.mainJa=gloss(state.mainText)+'（手入力のため直訳）';state.subJa=state.subText?gloss(state.subText):'';clearTimeout(deb);deb=setTimeout(()=>render(state,false),150)};
+const onEdit=()=>{if(checkSecret())return;state.mainText=$('main').value;state.subText=$('sub').value;state.mainJa=gloss(state.mainText)+'（手入力のため直訳）';state.subJa=state.subText?gloss(state.subText):'';clearTimeout(deb);deb=setTimeout(()=>render(state,false),150)};
 $('main').addEventListener('input',onEdit);$('sub').addEventListener('input',onEdit);
 $('hist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state={...hist[+b.dataset.i].s};render(state,false)});
 $('copy').addEventListener('click',async()=>{const t=[`${state.mainText}（${state.mainJa}）`,state.subText?`${state.subText}（${state.subJa}）`:''].filter(Boolean).join('\n');try{await navigator.clipboard.writeText(t);msg('コピーしました')}catch(e){msg('コピーできませんでした')}});
@@ -970,6 +982,33 @@ $('cutOk').addEventListener('click',()=>{
   msg(imgCut?'背景を消しました。「ガチャる！」を押すとプリントされます':'選んだ範囲で切り抜きました。「ガチャる！」を押すとプリントされます');
 });
 
+if(DEV){
+  const box=document.createElement('div');box.className='devbox';box.hidden=true;
+  box.innerHTML=`<p class="devtag">裏モード</p><label class="f">レア度を指定<select id="devRar"><option value="-1">指定なし（通常の抽選）</option>${RAR.map((r,i)=>`<option value="${i}">${r[0]}</option>`).join('')}</select></label><p class="devnote">「ガチャる！」「英文だけ変える」で、指定したレア度が出る英文を選びます。「デザインだけ変える」は英文がそのままなので、その英文で出せるレア度のときだけ反映されます。</p>`;
+  $('menu').querySelector('.ribbon').after(box);
+  $('devRar').addEventListener('change',e=>{devRar=+e.target.value;msg(devRar<0?'レア度の指定を外しました':`次から${RAR[devRar][0]}が出ます（裏モード）`)});
+}
+/* 隠しコマンド：メインの英文に合言葉を入れると開発者モードを切り替え */
+const SECRET='I LOVE KUSODASA T-SHIRT';
+let preEdit=null;
+$('main').addEventListener('focus',()=>{if(state)preEdit={mainText:state.mainText,mainJa:state.mainJa}});
+function checkSecret(){
+  if(!DEV||$('main').value.trim().replace(/\s+/g,' ').toUpperCase()!==SECRET)return false;
+  const box=document.querySelector('.devbox'),on=box.hidden;
+  if(on&&count<UNLOCK){
+    if(preEdit){state.mainText=preEdit.mainText;state.mainJa=preEdit.mainJa}
+    $('main').value=state.mainText;clearTimeout(deb);render(state,false);
+    msg(`合言葉は正しい…でも、まだ早い。あと${UNLOCK-count}回ガチャを回そう`);
+    return true;
+  }
+  box.hidden=!on;
+  if(!on){devRar=-1;$('devRar').value='-1'}
+  if(preEdit){state.mainText=preEdit.mainText;state.mainJa=preEdit.mainJa}
+  $('main').value=state.mainText;clearTimeout(deb);render(state,false);
+  msg(on?'裏モードが開きました！（もう一度入力すると閉じます）':'裏モードを閉じました');
+  if(on)box.scrollIntoView({block:'nearest'});
+  return true;
+}
 ticker(null);fitMobile();
 /* 画像つきシェア：スマホの共有メニューが画像に対応しているときだけ表示 */
 try{if(navigator.canShare&&navigator.canShare({files:[new File([''],'a.png',{type:'image/png'})]})){$('shareImg').hidden=false;$('shareImg').disabled=true}}catch(e){}
