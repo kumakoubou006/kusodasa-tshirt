@@ -569,7 +569,7 @@ function rollDesign(gid,x){
   if(gid==='souvenir')s.bg=R()<.5?'rays':'none';
   if(gid==='college'||gid==='sports')s.mfill=R()<.5?ink:ink2;
   if(gid==='omoshiro')s.withImg=R()<.6;
-  if(gid==='jp'){s.v=rint(0,2);s.withImg=R()<.75;s.hanko=R()<.6?pick(['認定','極','公式','本物','ダサ']):'';s.jsh=R()<.35}
+  if(gid==='jp'){s.v=rint(0,2);s.withImg=R()<.75;s.hanko=R()<.6?pick(['認定','極','本物','ダサ']):'';s.jsh=R()<.35}
   return s;
 }
 
