@@ -923,9 +923,17 @@ function showResult(s){
 }
 async function render(s,push){
   const my=++token;await fontsReady;
-  const fs=[s.font,s.subFont,F.inter,...(s.g==='punk'?RANSOM:[])];
-  try{await Promise.all(fs.map(f=>document.fonts.load(fontStr(f,60),s.jaPrint&&f===s.font?s.mainText:'AZ')))}catch(e){}
+  /* 実際に描く文字（日本語・全角・ハンコ）でフォントを読み込む。英字だけで待つと日本語のファイルが間に合わない */
+  const full=t=>t.replace(/[!-~]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0));
+  const sample=[s.mainText,s.subText,s.mainJa,s.g==='vapor'?full(s.mainText||''):'',s.hanko||'','EST.0123456789 AZaz'].join(' ');
+  const fs=[...new Set([s.font,s.subFont,F.inter,...(s.g==='punk'?RANSOM:[]),...(s.g==='jp'||s.g==='vapor'||s.g==='omoshiro'?[F.dela]:[])])];
+  const loadAll=()=>Promise.all(fs.map(f=>document.fonts.load(fontStr(f,60),sample).catch(()=>{})));
+  await loadAll();
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   if(my!==token)return;
+  /* 念のため：まだ揃っていないフォントがあれば、揃ってから一度だけ描き直す */
+  const ok=()=>fs.every(f=>{try{return document.fonts.check(fontStr(f,60),sample)}catch(e){return true}});
+  if(!ok())setTimeout(async()=>{await loadAll();if(my===token&&state===s){draw(s);$('out').src=main.toDataURL('image/png')}},1200);
   draw(s);
   $('out').src=main.toDataURL('image/png');$('out').hidden=false;$('empty').hidden=true;$('cap').hidden=false;
   $('cap').textContent=GEN[s.g].name+(s.img?'':'（サンプル画像）');
