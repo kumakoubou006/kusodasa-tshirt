@@ -686,7 +686,11 @@ function paint(p,t,x,y,size,st,i,n,x0,x1){
 function split(words,Ln){
   const ws=words.map(w=>g.measureText(w+' ').width),tot=ws.reduce((a,b)=>a+b,0),target=tot/Ln,out=[];let cur=[],acc=0;
   words.forEach((w,i)=>{if(cur.length&&acc+ws[i]/2>target&&out.length<Ln-1){out.push(cur.join(' '));cur=[];acc=0}cur.push(w);acc+=ws[i]});
-  out.push(cur.join(' '));return out;
+  out.push(cur.join(' '));
+  /* 「A」「OF」だけの行が出ないよう、2文字以下の行には隣の行から1語ずつ寄せる */
+  for(let k=0;k<4;k++)out.forEach((l,i)=>{if(l.length>2||out.length<2)return;const j=i>0?i-1:i+1,ws_=out[j].split(' ');if(ws_.length<2)return;
+    if(j<i){out[i]=ws_.pop()+' '+l;out[j]=ws_.join(' ')}else{out[i]=l+' '+ws_.shift();out[j]=ws_.join(' ')}});
+  return out.filter(Boolean);
 }
 function fit(text,f,maxW,maxS,maxL=1){
   g.font=fontStr(f,maxS);const words=text.split(' ');let best=null;
@@ -846,11 +850,20 @@ const LAY={
   const ls=v=>{if('letterSpacing' in g)g.letterSpacing=v};
   const vOK=m=>n>0&&n<=m&&!/[A-Za-z0-9]/.test(jt);
   /* 改行位置：真ん中付近で、句読点・助詞の後ろを優先。小書き文字や「ー」の前では切らない */
-  const cut=(c,parts)=>{const out=[];let rest=c;for(let q=parts;q>1;q--){const m=rest.length,mid=m/q;let best=Math.round(mid),bs=-99;
-    for(let i=1;i<m;i++){let sc=-Math.abs(i-mid);const a=rest[i-1],b=rest[i];if('、。！？!? 　'.includes(a))sc+=4;else if('はがをのでにもとへや'.includes(a))sc+=2;if('ぁぃぅぇぉゃゅょっァィゥェォャュョッー〜ｗ、。！？'.includes(b))sc-=6;if(/[A-Za-z]/.test(a)&&/[A-Za-z]/.test(b))sc-=6;if(sc>bs){bs=sc;best=i}}
-    out.push(rest.slice(0,best).join('').trim());rest=rest.slice(best)}out.push(rest.join('').trim());return out.filter(Boolean)};
+  const cut=(c,parts)=>{const out=[];let rest=c,score=99;
+    const kata=x=>/[ァ-ヺー]/.test(x),kan=x=>/[一-鿿々]/.test(x),hira=x=>/[ぁ-ゖ]/.test(x),lat=x=>/[A-Za-zＡ-Ｚａ-ｚ]/.test(x);
+    for(let q=parts;q>1;q--){const m=rest.length,mid=m/q;let best=Math.round(mid),bs=-999;
+    for(let i=1;i<m;i++){const a=rest[i-1],b=rest[i],nx=rest.slice(i,i+2).join('');let sc=-Math.abs(i-mid)*.7,bonus=0;
+      if(i<3||m-i<3)sc-=50;
+      if('、。！？!? 　'.includes(a))bonus+=4;else if('はがをのでにもへやと'.includes(a)&&!hira(b)||'はがをでにもへ'.includes(a))bonus+=2;
+      if(nx==='すぎ')bonus+=5;if(hira(a)&&kan(b))bonus+=2.5;if(lat(a)!==lat(b))bonus+=1;
+      if(kata(a)&&kata(b))sc-=8;if(kan(a)&&kan(b))sc-=5;if(lat(a)&&lat(b))sc-=8;
+      if('ぁぃぅぇぉゃゅょっァィゥェォャュョッー〜ｗ、。！？'.includes(b))sc-=8;
+      sc+=bonus;if(sc>bs){bs=sc;best=i;rest.bonus=bonus}}
+    score=Math.min(score,rest.bonus);out.push(rest.slice(0,best).join('').trim());rest=rest.slice(best)}
+    out.push(rest.join('').trim());const r=out.filter(Boolean);r.score=score;return r};
   const hz=(font,maxW,maxS,maxL)=>{g.font=fontStr(font,maxS);let best=null;
-    for(let L=1;L<=Math.min(maxL,Math.max(1,n));L++){const ls_=L===1?[jt]:cut(ch,L),w=Math.max(1,...ls_.map(l=>g.measureText(l).width)),size=Math.min(maxS*[1,.86,.72][L-1],maxS*maxW/w);if(!best||size>best.size*1.15)best={L:ls_,size}}return best};
+    for(let L=1;L<=Math.min(maxL,2,n>=6?2:1);L++){const ls_=L===1?[jt]:cut(ch,L);if(L>1&&n<12&&!(ls_.score>0))continue;const w=Math.max(1,...ls_.map(l=>g.measureText(l).width)),size=Math.min(maxS*[1,.86,.72][L-1],maxS*maxW/w);if(!best||size>best.size*1.15)best={L:ls_,size}}return best};
   const width=(L,font,size)=>{g.font=fontStr(font,size);return Math.max(...L.map(l=>g.measureText(l).width))};
   /* 縦書き1列。伸ばし棒は90度回し、句読点と小書き文字は右上へ寄せる */
   const vcol=(cs,font,size,x,top,st)=>{g.font=fontStr(font,size);g.textAlign='center';g.textBaseline='middle';
@@ -866,9 +879,9 @@ const LAY={
 
   if(k==='fude'){
     const st={fill:s.ink};
-    if(s.vert&&vOK(21)){
-      /* 縦書き：1列7文字まで、右から左へ最大3列 */
-      const nc=Math.ceil(n/7),cols=nc>1?cut(ch,nc).map(t=>[...t]):[ch],per=Math.max(...cols.map(c=>c.length));
+    if(s.vert&&vOK(14)){
+      /* 縦書き：1列7文字まで、右から左へ最大2列 */
+      const cols=n>7?cut(ch,2).map(t=>[...t]):[ch],per=Math.max(...cols.map(c=>c.length));
       const size=Math.min(175,600/per,(s.withImg?300:470)/(cols.length*1.12)),cw=cols.length*size*1.12;
       const xr=s.withImg?CX+250:CX+cw/2,top=215;let bot=0;
       cols.forEach((c,i)=>{bot=Math.max(bot,vcol(c,f,size,xr-size*.56-i*size*1.12,top,st))});
