@@ -27,4 +27,6 @@
 - [@imgly/background-removal](https://github.com/imgly/background-removal-js) 1.4.5 と同データ — AGPL-3.0
 - [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) — MIT
 - [fflate](https://github.com/101arrowz/fflate) — MIT
+
+
 - フォント: Google Fonts（SIL Open Font License）
