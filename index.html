@@ -61,7 +61,9 @@ h1 span{background:linear-gradient(180deg,#fff 0 18%,#ff2d95 19% 45%,#ff8a00 46%
  .prize figure{max-width:100%;margin:0 auto}
  figure .empty{font-size:16px}
  .card{margin-top:10px}
- .card h2{margin-bottom:4px}.rar{font-size:16px;padding:4px 9px}.stars{font-size:15px}
+ .card h2{margin-bottom:4px;flex-wrap:nowrap;gap:6px}.rar{font-size:16px;padding:4px 9px;flex:none}.stars{display:none}
+ .gtag{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+ .xbtn{min-height:34px;font-size:12px;padding:2px 10px;flex:none;box-shadow:0 2px 0 var(--p)}
  .en{font-size:18px;margin:2px 0}.ja{font-size:14px;margin-bottom:0}
  .subline{margin-top:4px;padding-top:4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px}.subline .en{font-size:13px;margin:0}.subline .ja{font-size:12px}.subline .ja::before{content:"＝"}
  .app{padding:6px 10px 20px;gap:22px}
@@ -104,6 +106,8 @@ figcaption{position:absolute;left:10px;top:10px;z-index:2;font-size:14px;font-we
 .rar.ur{background:linear-gradient(90deg,#ff3b3b,#ffb800,#3dff6e,#00d4ff,#b14cff);animation:hue 2s linear infinite}
 @keyframes hue{to{filter:hue-rotate(360deg)}}
 .stars{color:#ffb800;-webkit-text-stroke:1px var(--k);font-size:20px;letter-spacing:2px}
+.xbtn{margin-left:auto;display:inline-flex;align-items:center;min-height:40px;padding:4px 14px;border-radius:99px;background:#000;color:#fff;font:800 14px/1 system-ui,sans-serif;text-decoration:none;border:3px solid var(--k);box-shadow:0 3px 0 var(--p)}
+.xbtn:active{transform:translateY(2px);box-shadow:none}
 .gtag{background:var(--k);color:var(--y);padding:3px 10px;border-radius:99px;font-size:13px}
 .en{font:400 clamp(22px,3.4vw,32px)/1.15 "Dela Gothic One",sans-serif;margin:4px 0;overflow-wrap:anywhere}
 .ja{font-size:18px;font-weight:800;margin:0 0 6px;color:#7a1f5c}
@@ -124,7 +128,7 @@ figcaption{position:absolute;left:10px;top:10px;z-index:2;font-size:14px;font-we
       <div class="confetti" id="conf"></div>
     </figure>
     <div class="card" aria-live="polite">
-      <h2><span class="rar" id="rRar">？</span><span class="stars" id="rStars">☆☆☆☆☆</span><span class="gtag" id="rGenre">ジャンル未定</span></h2>
+      <h2><span class="rar" id="rRar">？</span><span class="stars" id="rStars">☆☆☆☆☆</span><span class="gtag" id="rGenre">ジャンル未定</span><a id="shareX" class="xbtn" target="_blank" rel="noopener" hidden>𝕏 でポスト</a></h2>
       <p class="en" id="rEn" lang="en">？？？？？</p>
       <p class="ja" id="rJa">ガチャを回すと、英文とその意味がここに出ます</p>
       <div class="subline" id="rSubBox" hidden><p class="en" id="rSub" lang="en"></p><p class="ja" id="rSubJa"></p></div>
@@ -249,6 +253,7 @@ label.f input,label.f select{font:700 16px/1.3 system-ui,sans-serif;padding:11px
       <div class="row">
         <button id="save" class="btn" disabled>画像を保存</button>
         <button id="copy" class="btn" disabled>英文と意味をコピー</button>
+        <button id="shareImg" class="btn" hidden>画像つきでシェア</button>
       </div>
       <p class="hint">画像は長押し・右クリックでも保存できます。パソコンでは画像をページにドロップしても選べます。</p>
     </section>
@@ -812,11 +817,15 @@ function fitMobile(){
   f.style.width=Math.round(Math.max(140,Math.min(full,avail*10/11)))+'px';
 }
 addEventListener('resize',fitMobile);if(window.visualViewport)visualViewport.addEventListener('resize',fitMobile);
+/* ---- Xで共有 ---- */
+const SITE='https://kumakoubou006.github.io/kusodasa-tshirt/';
+const postText=s=>`【${RAR[s.rar||0][0]}】クソダサTシャツ製造機で「${s.mainText}」が出た\n意味：${s.mainJa}\n#クソダサTシャツ製造機`;
 function showResult(s){
   const r=RAR[s.rar||0];$('rRar').textContent=r[0];$('rRar').style.setProperty('--rc',r[1]);$('rRar').classList.toggle('ur',s.rar===4);$('rStars').textContent=r[2];
   $('rGenre').textContent=GEN[s.g].name;
   $('rEn').textContent=s.mainText;$('rJa').textContent=s.mainJa||'';
   $('rSubBox').hidden=!s.subText;$('rSub').textContent=s.subText||'';$('rSubJa').textContent=s.subJa||'';
+  $('shareX').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(postText(s))+'&url='+encodeURIComponent(SITE);$('shareX').hidden=false;
   fitMobile();
 }
 async function render(s,push){
@@ -869,7 +878,7 @@ async function pull(make){
   await sleep(650);veil.classList.remove('on','open');mach.classList.remove('turn','fall');
   finish(s);
 }
-function finish(s){spinning=false;if(matchMedia('(max-width:600px)').matches){const c=document.querySelector('.card').getBoundingClientRect().bottom,d=document.querySelector('.dock').getBoundingClientRect().top;if(c>d-6)scrollBy({top:c-d+10,behavior:RM.matches?'auto':'smooth'})}['gacha','rText','rDesign','main','sub','copy','save'].forEach(id=>$(id).disabled=false);ticker(s);msg(`${RAR[s.rar][0]}が出ました！ 「${s.mainText}」`)}
+function finish(s){spinning=false;if(matchMedia('(max-width:600px)').matches){const c=document.querySelector('.card').getBoundingClientRect().bottom,d=document.querySelector('.dock').getBoundingClientRect().top;if(c>d-6)scrollBy({top:c-d+10,behavior:RM.matches?'auto':'smooth'})}['gacha','rText','rDesign','main','sub','copy','shareImg','save'].forEach(id=>$(id).disabled=false);ticker(s);msg(`${RAR[s.rar][0]}が出ました！ 「${s.mainText}」`)}
 function gacha(){pull(()=>{const s=rollDesign(pickG());s.img=img;s.cut=imgCut;rollText(s);return s})}
 $('gacha').addEventListener('click',gacha);
 $('rText').addEventListener('click',()=>pull(()=>{const s={...state,x:{}};const keep={dates:state.x.dates};rollText(s);s.x={...keep,...s.x};return s}));
@@ -962,6 +971,13 @@ $('cutOk').addEventListener('click',()=>{
 });
 
 ticker(null);fitMobile();
+/* 画像つきシェア：スマホの共有メニューが画像に対応しているときだけ表示 */
+try{if(navigator.canShare&&navigator.canShare({files:[new File([''],'a.png',{type:'image/png'})]})){$('shareImg').hidden=false;$('shareImg').disabled=true}}catch(e){}
+$('shareImg').addEventListener('click',async()=>{
+  try{const blob=await new Promise(r=>main.toBlob(r,'image/png'));const file=new File([blob],'kusodasa-tshirt.png',{type:'image/png'});
+    await navigator.share({files:[file],text:postText(state)+'\n'+SITE})}
+  catch(e){if(e&&e.name!=='AbortError')msg('共有できませんでした。「𝕏 でポスト」を使うか、画像を保存して添付してください')}
+});
 }
 </script>
 </body>
