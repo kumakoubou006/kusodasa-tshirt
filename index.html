@@ -824,7 +824,7 @@ const LAY={
   const jt=s.mainText,en=s.mainJa||'',f=s.font,ch=[...jt];
   const st={fill:s.ink,sh:s.jsh?s.ink2:null,sd:.05};
   const enSt={fill:s.ink2===s.shirt?s.ink:s.ink2};
-  const hanko=(x,y,sz)=>{if(!s.hanko)return;g.save();g.translate(x,y);g.rotate(-.12);g.fillStyle='#c8102e';shapePath('round',0,0,sz,sz,s);g.fill();g.fillStyle='#fff';g.font=fontStr(F.dela,sz*.36);g.textAlign='center';g.textBaseline='middle';const hc=[...s.hanko];hc.forEach((c,i)=>g.fillText(c,hc.length===1?0:(i%2?-1:1)*0, hc.length===1?0:(i-(hc.length-1)/2)*sz*.4));g.restore()};
+  const hanko=(x,y,sz)=>{if(!s.hanko)return;g.save();g.translate(x,y);g.rotate(-.12);g.fillStyle='#c8102e';shapePath('round',0,0,sz,sz,s);g.fill();g.fillStyle='#fff';const hc=[...s.hanko],hs=hc.length===1?sz*.66:sz*.42;g.font=fontStr(F.yuji,hs);g.textAlign='center';g.textBaseline='middle';hc.forEach((c,i)=>g.fillText(c,0,(i-(hc.length-1)/2)*hs*1.02));g.restore()};
   const vertOK=ch.length<=8&&!/[A-Za-z0-9ｗ！!？?〜ー…、。]/.test(jt);
   if(s.v===1&&vertOK){
     const size=Math.min(150,600/ch.length),x=630,top=225;
@@ -926,7 +926,7 @@ async function render(s,push){
   /* 実際に描く文字（日本語・全角・ハンコ）でフォントを読み込む。英字だけで待つと日本語のファイルが間に合わない */
   const full=t=>t.replace(/[!-~]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0));
   const sample=[s.mainText,s.subText,s.mainJa,s.g==='vapor'?full(s.mainText||''):'',s.hanko||'','EST.0123456789 AZaz'].join(' ');
-  const fs=[...new Set([s.font,s.subFont,F.inter,...(s.g==='punk'?RANSOM:[]),...(s.g==='jp'||s.g==='vapor'||s.g==='omoshiro'?[F.dela]:[])])];
+  const fs=[...new Set([s.font,s.subFont,F.inter,...(s.g==='punk'?RANSOM:[]),...(s.g==='jp'||s.g==='vapor'||s.g==='omoshiro'?[F.dela]:[]),...(s.g==='jp'?[F.yuji]:[])])];
   const loadAll=()=>Promise.all(fs.map(f=>document.fonts.load(fontStr(f,60),sample).catch(()=>{})));
   await loadAll();
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
