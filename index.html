@@ -569,7 +569,27 @@ function rollDesign(gid,x){
   if(gid==='souvenir')s.bg=R()<.5?'rays':'none';
   if(gid==='college'||gid==='sports')s.mfill=R()<.5?ink:ink2;
   if(gid==='omoshiro')s.withImg=R()<.6;
-  if(gid==='jp'){s.v=rint(0,2);s.withImg=R()<.75;s.hanko=R()<.6?pick(['極','ダサ','謎','爆','激','草']):'';s.jsh=R()<.35}
+  if(gid==='jp'){
+    /* 日本語Tは「実在する日本語Tシャツの型」ごとに、シャツ色・インク・書体・加工をセットで決める */
+    const ST={
+      fude:   {sh:[C.wh,C.wh,C.crm,'#e9e6df'],ink:['#151515'],ink2:['#c8102e'],f:[F.yuji],sub:[F.oswald,F.inter],fx:['none','mono','fade'],fr:['circle','rect'],ds:0},
+      maekake:{sh:['#1d2b4a','#22355c','#1b1b1d','#6b1f2e'],ink:['#f3efe4'],ink2:['#f3efe4'],f:[F.yuji,F.dela],sub:[F.oswald],fx:['mono'],fr:['circle'],ds:.5},
+      street: {sh:[C.bk,C.bk,'#2a2a2c',C.wh],ink:['#ffffff'],ink2:['#c8102e'],f:[F.dela],sub:[F.anton],fx:['duotone','mono','none'],fr:['rect'],ds:.5},
+      yuru:   {sh:[C.wh,C.pk,C.mint,C.sky,C.crm,C.yel],ink:['#2b2b2b'],ink2:['#2b2b2b'],f:[F.hachi],sub:[F.inter],fx:['none'],fr:['circle','round'],ds:0},
+      neta:   {sh:[C.wh,C.wh,C.yel,C.gr,C.bk],ink:['#111111'],ink2:['#c8102e'],f:[F.dela,F.dela,F.rampart,F.reggae],sub:[F.interB],fx:['none','mono'],fr:['round','rect'],ds:.2},
+      label:  {sh:[C.wh,C.gr,C.nv,C.bk,C.sand],ink:['#ffffff'],ink2:['#c8102e'],f:[F.dela,F.potta],sub:[F.anton],fx:['none','duotone'],fr:['circle'],ds:.4}
+    };
+    const k=pick(['fude','fude','maekake','street','street','yuru','neta','neta','label']),c=ST[k];
+    s.js=k;s.shirt=pick(c.sh);s.ink=pick(c.ink);s.ink2=pick(c.ink2);s.font=pick(c.f);s.subFont=pick(c.sub);s.fx=pick(c.fx);s.frame=pick(c.fr);
+    s.distress=R()<c.ds;s.tilt=k==='yuru'?rr(-4,4):0;
+    if(k==='neta'&&s.shirt===C.bk){s.ink='#ffffff'}
+    if(k==='street'&&s.shirt===C.wh){s.ink='#151515'}
+    if(k==='label'&&s.shirt===C.bk)s.ink2='#c8102e';
+    s.duo=[s.shirt===C.wh||lum(s.shirt)>.5?'#151515':s.shirt,k==='street'?'#c8102e':s.ink];if(lum(s.duo[0])>lum(s.duo[1]))s.duo.reverse();
+    s.withImg=R()<{fude:.55,maekake:.5,street:.85,yuru:.6,neta:.45,label:.7}[k];
+    s.hanko=k==='fude'||k==='street'?pick(['極','ダサ','謎','爆','激','草']):(R()<.3?pick(['極','謎','爆','激','草']):'');
+    s.vert=R()<(k==='fude'?.7:.5);s.ink3=pick(['#c8102e','#e85d04']);
+  }
   return s;
 }
 
@@ -820,35 +840,122 @@ const LAY={
   else{lines([String(s.x.num||7)],s.font,250,CX,365,{fill:s.mfill,sc:st.sc,sw:.08});IMG(s,CX,720,150,150,{shape:'circle',stroke:s.ink,lw:6});text(s.subText,s.subFont,CX,812,380,40,{fill:s.ink})}
  },
  jp(s){
-  /* 日本語T：日本語を大きく、英訳を小さく。縦書き・枠囲み・ハンコのバリエーション */
-  const jt=s.mainText,en=s.mainJa||'',f=s.font,ch=[...jt];
-  const st={fill:s.ink,sh:s.jsh?s.ink2:null,sd:.05};
-  const enSt={fill:s.ink2===s.shirt?s.ink:s.ink2};
-  const hanko=(x,y,sz)=>{if(!s.hanko)return;g.save();g.translate(x,y);g.rotate(-.12);g.fillStyle='#c8102e';shapePath('round',0,0,sz,sz,s);g.fill();g.fillStyle='#fff';const hc=[...s.hanko],hs=hc.length===1?sz*.66:sz*.42;g.font=fontStr(F.yuji,hs);g.textAlign='center';g.textBaseline='middle';hc.forEach((c,i)=>g.fillText(c,0,(i-(hc.length-1)/2)*hs*1.02));g.restore()};
-  const vertOK=ch.length<=8&&!/[A-Za-z0-9ｗ！!？?〜ー…、。]/.test(jt);
-  if(s.v===1&&vertOK){
-    const size=Math.min(150,600/ch.length),x=630,top=225;
-    g.font=fontStr(f,size);g.textAlign='center';g.textBaseline='middle';
-    for(let p=0;p<3;p++)ch.forEach((c,i)=>paint(p,c,x,top+size*(i+.5),size,st,0,1,x-size/2,x+size/2));
-    hanko(x,top+size*ch.length+75,110);
-    const ib=IMG(s,410,450,230,300);
-    if('letterSpacing' in g)g.letterSpacing='3px';text(en,s.subFont,410,ib+24,260,30,enSt,2);if('letterSpacing' in g)g.letterSpacing='0px';
+  /* 日本語T：実在する日本語Tシャツの型（筆文字・帆前掛け・ストリート・脱力手書き・ネタT・ラベル）で組む */
+  const jt=s.mainText||'',en=s.mainJa||'',f=s.font,ch=[...jt],n=ch.length,k=s.js||'fude';
+  const dark=lum(s.shirt)<.5,onShirt=dark?'#f3efe4':'#151515';
+  const ls=v=>{if('letterSpacing' in g)g.letterSpacing=v};
+  const vOK=m=>n>0&&n<=m&&!/[A-Za-z0-9]/.test(jt);
+  /* 改行位置：真ん中付近で、句読点・助詞の後ろを優先。小書き文字や「ー」の前では切らない */
+  const cut=(c,parts)=>{const out=[];let rest=c;for(let q=parts;q>1;q--){const m=rest.length,mid=m/q;let best=Math.round(mid),bs=-99;
+    for(let i=1;i<m;i++){let sc=-Math.abs(i-mid);const a=rest[i-1],b=rest[i];if('、。！？!? 　'.includes(a))sc+=4;else if('はがをのでにもとへや'.includes(a))sc+=2;if('ぁぃぅぇぉゃゅょっァィゥェォャュョッー〜ｗ、。！？'.includes(b))sc-=6;if(/[A-Za-z]/.test(a)&&/[A-Za-z]/.test(b))sc-=6;if(sc>bs){bs=sc;best=i}}
+    out.push(rest.slice(0,best).join('').trim());rest=rest.slice(best)}out.push(rest.join('').trim());return out.filter(Boolean)};
+  const hz=(font,maxW,maxS,maxL)=>{g.font=fontStr(font,maxS);let best=null;
+    for(let L=1;L<=Math.min(maxL,Math.max(1,n));L++){const ls_=L===1?[jt]:cut(ch,L),w=Math.max(1,...ls_.map(l=>g.measureText(l).width)),size=Math.min(maxS*[1,.86,.72][L-1],maxS*maxW/w);if(!best||size>best.size*1.15)best={L:ls_,size}}return best};
+  const width=(L,font,size)=>{g.font=fontStr(font,size);return Math.max(...L.map(l=>g.measureText(l).width))};
+  /* 縦書き1列。伸ばし棒は90度回し、句読点と小書き文字は右上へ寄せる */
+  const vcol=(cs,font,size,x,top,st)=>{g.font=fontStr(font,size);g.textAlign='center';g.textBaseline='middle';
+    for(let p=0;p<3;p++)cs.forEach((c,i)=>{const y=top+size*(i+.5);g.save();g.translate(x,y);
+      if('ー〜～…―-'.includes(c))g.rotate(Math.PI/2);else if('、。'.includes(c))g.translate(size*.32,-size*.32);else if('ぁぃぅぇぉゃゅょっァィゥェォャュョッ'.includes(c))g.translate(size*.1,-size*.1);
+      paint(p,c,0,0,size,st,0,1,-size/2,size/2);g.restore()});return top+size*cs.length};
+  const seal=(x,y,sz,txt,bg='#c8102e',fg='#fff',shape='round',rot=-.1)=>{if(!txt)return;g.save();g.translate(x,y);g.rotate(rot);g.fillStyle=bg;shapePath(shape,0,0,sz,sz,s);g.fill();
+    if(shape==='round'){g.strokeStyle=fg;g.lineWidth=sz*.04;shapePath('round',0,0,sz*.84,sz*.84,s);g.stroke()}
+    g.fillStyle=fg;const hc=[...txt],hs=hc.length===1?sz*.62:sz*.4;g.font=fontStr(F.yuji,hs);g.textAlign='center';g.textBaseline='middle';hc.forEach((c,i)=>g.fillText(c,0,(i-(hc.length-1)/2)*hs*1.02));g.restore()};
+  const enLine=(cx,top,maxW,maxS,col,sp='4px',font=s.subFont,maxL=2)=>{ls(sp);const b=text(en,font,cx,top,maxW,maxS,{fill:col},maxL);ls('0px');return b};
+  /* 墨しぶき：筆文字の周りに点を散らす */
+  const splat=(x,y,r)=>{g.fillStyle=s.ink;for(let i=0;i<14;i++){const a=Math.PI*(.95+s.seed[i]*.65),d=r*(.55+s.seed[i+14]*.7),rad=2+s.seed[(i+7)%40]*(i<3?11:5);g.beginPath();g.arc(x+Math.cos(a)*d,y+Math.sin(a)*d*.8,rad,0,7);g.fill()}};
+
+  if(k==='fude'){
+    const st={fill:s.ink};
+    if(s.vert&&vOK(21)){
+      /* 縦書き：1列7文字まで、右から左へ最大3列 */
+      const nc=Math.ceil(n/7),cols=nc>1?cut(ch,nc).map(t=>[...t]):[ch],per=Math.max(...cols.map(c=>c.length));
+      const size=Math.min(175,600/per,(s.withImg?300:470)/(cols.length*1.12)),cw=cols.length*size*1.12;
+      const xr=s.withImg?CX+250:CX+cw/2,top=215;let bot=0;
+      cols.forEach((c,i)=>{bot=Math.max(bot,vcol(c,f,size,xr-size*.56-i*size*1.12,top,st))});
+      splat(xr-size*.3,top+size*.2,size*.8);
+      const left=xr-cw;seal(left-52,Math.min(bot-40,840),92,s.hanko);
+      if(s.withImg){const w=Math.min(240,left-90-(CX-250)),ib=IMG(s,CX-250+w/2,440,w,300);enLine(CX-250+w/2,ib+22,w+20,24,s.ink,'3px',s.subFont,3)}
+      else enLine(CX,Math.min(bot+40,900),440,26,s.ink);
+      return;
+    }
+    const r=hz(f,s.hanko?400:470,170,3),h=r.L.length*r.size*1.1,top=s.withImg?225:430-h/2,w=width(r.L,f,r.size);
+    const b=lines(r.L,f,r.size,CX-(s.hanko?32:0),top,st);splat(CX-(s.hanko?32:0)-w/2,top+r.size*.2,r.size*.7);
+    {g.font=fontStr(f,r.size);const lw=g.measureText(r.L[r.L.length-1]).width;seal(Math.min(770,CX-32+lw/2+62),b-r.size*.55,88,s.hanko)}
+    const b2=enLine(CX,b+(s.hanko?40:18),420,28,s.ink);
+    if(s.withImg)IMG(s,CX,b2+40+120,240,240);
     return;
   }
-  /* 横書き：日本語を最大2行に収める */
-  const MW=s.hanko&&s.v!==2?370:470;/* ハンコがあるときは右側を空けておく */
-  let L=[jt],size;g.font=fontStr(f,140);size=Math.min(140,140*MW/Math.max(1,g.measureText(jt).width));
-  if(size<64&&ch.length>5){
-    /* 改行位置：真ん中付近で、句読点・空白・助詞の後ろを優先。小さい「ぇ」や「ー」の前では切らない */
-    const n=ch.length,mid=n/2;let best=Math.round(mid),bs=-99;
-    for(let k=2;k<=n-2;k++){let sc=-Math.abs(k-mid);const a=ch[k-1],c=ch[k];if('、。！？!? 　'.includes(a))sc+=4;else if('はがをのでにもとへや'.includes(a))sc+=2;if('ぁぃぅぇぉゃゅょっァィゥェォャュョッー〜ｗ、。！？'.includes(c))sc-=6;if(/[A-Za-z]/.test(a)&&/[A-Za-z]/.test(c))sc-=6;if(sc>bs){bs=sc;best=k}}
-    L=[ch.slice(0,best).join('').trim(),ch.slice(best).join('').trim()];const w=Math.max(...L.map(l=>g.measureText(l).width));size=Math.min(120,140*MW/w)}
-  let top=s.withImg?240:330;
-  if(s.v===2){const h=L.length*size*1.15+40;g.strokeStyle=s.ink;g.lineWidth=8;g.strokeRect(CX-250,top-24,500,h);g.lineWidth=2;g.strokeRect(CX-238,top-12,476,h-24)}
-  const b=lines(L,f,size,CX,top,st);
-  {g.font=fontStr(f,size);const w=Math.max(...L.map(l=>g.measureText(l).width));s.v===2?hanko(CX+250,top-22,96):hanko(Math.min(740,CX+w/2+58),top+size*.45,92)}
-  if('letterSpacing' in g)g.letterSpacing='4px';const b2=text(en,s.subFont,CX,b+(s.v===2?30:14),440,34,enSt,2);if('letterSpacing' in g)g.letterSpacing='0px';
-  if(s.withImg)IMG(s,CX,b2+30+130,280,260);
+
+  if(k==='maekake'){
+    /* 帆前掛け風：丸に一文字の屋号マーク、太い本文、二重線の間に英訳 */
+    const col=s.ink,st={fill:col},mk_=ch.find(c=>/[\u4e00-\u9fff]/.test(c))||(s.hanko?[...s.hanko][0]:ch[0])||'謎';
+    g.strokeStyle=col;g.lineWidth=9;g.beginPath();g.arc(CX,262,66,0,7);g.stroke();
+    g.fillStyle=col;g.font=fontStr(F.yuji,84);g.textAlign='center';g.textBaseline='middle';g.fillText(mk_,CX,266);
+    let b;
+    if(s.vert&&vOK(7)&&!s.withImg){const size=Math.min(140,470/n);b=vcol(ch,f,size,CX,355,st)}
+    else{const r=hz(f,470,150,2);b=lines(r.L,f,r.size,CX,350,st)}
+    const y0=b+26;g.fillStyle=col;g.fillRect(CX-240,y0,480,7);g.fillRect(CX-240,y0+14,480,2);
+    const b2=enLine(CX,y0+26,440,32,col,'6px');g.fillRect(CX-240,b2+16,480,2);g.fillRect(CX-240,b2+23,480,7);
+    if(s.withImg&&b2<700)IMG(s,CX,b2+50+105,210,210);
+    return;
+  }
+
+  if(k==='street'){
+    /* 和柄ストリート：胸に赤い丸紋、縦書きの日本語、下に太い英字 */
+    const col=s.ink,st={fill:col},red='#c8102e';
+    const em=s.hanko||ch[0];
+    if(vOK(16)){
+      const cols=n>8?cut(ch,2).map(t=>[...t]):[ch],per=Math.max(...cols.map(c=>c.length));
+      const size=Math.min(s.withImg?78:120,(s.withImg?560:600)/per);
+      if(s.withImg){
+        const xr=CX+255,cw=cols.length*size*1.12;let bot=0;cols.forEach((c,i)=>{bot=Math.max(bot,vcol(c,f,size,xr-size*.56-i*size*1.12,215,st))});
+        const L0=CX-245,iw=Math.min(310,xr-cw-24-L0),icx=L0+iw/2;
+        const ib=IMG(s,icx,505,iw,380);g.fillStyle=red;g.beginPath();g.arc(L0+50,282,58,0,7);g.fill();seal(L0+50,282,84,em,red,'#fff','circle',0);
+        ls('2px');text(en,s.subFont,CX,Math.max(ib,bot)+24,500,92,{fill:col},2);ls('0px');
+      }else{
+        const w=cols.length*size*1.12,x0=CX+w/2-size*.56;cols.forEach((c,i)=>vcol(c,f,size,x0-i*size*1.12,240,st));
+        seal(x0-cols.length*size*1.12-30,250,100,em,red,'#fff','circle',0);
+        ls('2px');text(en,s.subFont,CX,260+per*size+30,500,96,{fill:col},2);ls('0px');
+      }
+      return;
+    }
+    seal(CX,265,110,em,red,'#fff','circle',0);
+    const r=hz(f,480,110,2),b=lines(r.L,f,r.size,CX,350,st);
+    const b2=(ls('2px'),text(en,s.subFont,CX,b+18,500,80,{fill:col},2));ls('0px');
+    if(s.withImg)IMG(s,CX,b2+30+120,300,240);
+    return;
+  }
+
+  if(k==='yuru'){
+    /* 脱力手書き：小さめの丸文字、ゆるい線、ちょこんと画像 */
+    const st={fill:s.ink},r=hz(f,430,122,2),h=r.L.length*r.size*1.1,top=s.withImg?300:470-h/2;
+    const b=lines(r.L,f,r.size,CX,top,st),w=width(r.L,f,r.size);
+    g.strokeStyle=s.ink;g.lineWidth=4;g.lineCap='round';
+    g.beginPath();g.moveTo(CX-w/2,b+12);for(let i=1;i<=8;i++)g.lineTo(CX-w/2+w*i/8,b+12+(i%2?7:-3));g.stroke();
+    const ex=CX+w/2+18,ey=top-6;[[0,-16,6,-38],[16,0,38,-12],[12,-12,30,-30]].forEach(([a,b_,c,d])=>{g.beginPath();g.moveTo(ex+a,ey+b_+20);g.lineTo(ex+c,ey+d+20);g.stroke()});
+    ls('2px');const b2=text(en,F.inter,CX,b+34,380,22,{fill:s.ink},2);ls('0px');
+    if(s.withImg)IMG(s,CX,b2+30+90,180,180,{shape:s.frame,stroke:s.ink,lw:4});
+    return;
+  }
+
+  if(k==='neta'){
+    /* ネタT：太字ゴシックをドーンと。英訳は赤い帯に白抜き */
+    const col=s.ink,st={fill:col},r=hz(f,510,200,3),h=r.L.length*r.size*1.1,top=s.withImg?220:450-h/2-30;
+    const b=lines(r.L,f,r.size,CX,top,st);
+    ls('3px');g.font=fontStr(s.subFont,28);const ew=Math.min(500,g.measureText(en).width+48);ls('0px');
+    g.fillStyle=s.ink2===col?'#c8102e':s.ink2;g.fillRect(CX-ew/2,b+18,ew,50);
+    ls('3px');const b2=text(en,s.subFont,CX,b+28,ew-36,28,{fill:'#ffffff'},1);ls('0px');
+    if(s.withImg)IMG(s,CX,b+68+36+120,260,240);
+    return;
+  }
+
+  /* label：赤い箱に白抜きの日本語、下に英字。上に丸い写真 */
+  const col=lum(s.shirt)>.5?'#151515':'#ffffff',top=s.withImg?470:340;
+  if(s.withImg)IMG(s,CX,top-150,230,230,{shape:'circle',stroke:col,lw:6});
+  const r=hz(f,420,120,2),w=width(r.L,f,r.size),bh=r.L.length*r.size*1.1+44;
+  g.fillStyle=s.ink2;g.fillRect(CX-w/2-30,top,w+60,bh);
+  const b=lines(r.L,f,r.size,CX,top+18,{fill:'#ffffff'});
+  ls('2px');text(en,s.subFont,CX,top+bh+22,480,76,{fill:col},2);ls('0px');
  },
  omoshiro(s){
   const r=fit(s.mainText,F.dela,460,130,3),h=r.lines.length*r.size*1.1,top=s.withImg?240:430-h/2;
