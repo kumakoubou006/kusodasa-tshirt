@@ -51,12 +51,13 @@ h1 span{background:linear-gradient(180deg,#fff 0 18%,#ff2d95 19% 45%,#ff8a00 46%
 .app{max-width:1240px;margin:0 auto;padding:10px 16px 24px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:start}
 @media(max-width:1000px){.app{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
- header{padding:10px 12px 2px;gap:6px}
- h1{font-size:clamp(22px,7.4vw,32px)}h1 br{display:none}
- .burst{position:absolute;right:6px;top:2px;width:54px;font-size:11px}
+ header{padding:12px 56px 30px 12px;gap:6px}
+ h1{font-size:clamp(20px,6.4vw,30px);transform:rotate(-2deg) skewX(-6deg);animation:none}h1 br{display:none}
+ h1 span{filter:drop-shadow(2px 2px 0 var(--k)) drop-shadow(3px 3px 0 var(--p));-webkit-text-stroke:1.5px var(--k)}
+ .burst{position:absolute;right:6px;top:6px;width:46px;font-size:10px}
  .bubble{display:none}
  .prize{scroll-margin-top:24px}
- figcaption{font-size:11px;padding:3px 8px;max-width:calc(100% - 20px);left:8px;top:8px}
+ figcaption{display:none}
  .prize figure{width:min(100%,max(180px,calc((100dvh - 470px) * 10 / 11)));margin:0 auto}
  .card{margin-top:10px}
  .card h2{margin-bottom:4px}.rar{font-size:16px;padding:4px 9px}.stars{font-size:15px}
