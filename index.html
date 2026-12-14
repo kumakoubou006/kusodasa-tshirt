@@ -111,7 +111,7 @@ figcaption{position:absolute;left:10px;top:10px;z-index:2;font-size:14px;font-we
 .gtag{background:var(--k);color:var(--y);padding:3px 10px;border-radius:99px;font-size:13px}
 .en{font:400 clamp(22px,3.4vw,32px)/1.15 "Dela Gothic One",sans-serif;margin:4px 0;overflow-wrap:anywhere}
 .ja{font-size:18px;font-weight:800;margin:0 0 6px;color:#7a1f5c}
-.ja::before{content:"意味：";font:400 14px "DotGothic16",monospace;color:var(--k)}
+.ja::before{content:attr(data-l);font:400 14px "DotGothic16",monospace;color:var(--k)}
 .fix{margin:0 0 6px;font-size:14px;font-weight:800;background:#fff;border:2px dashed var(--p);border-radius:8px;padding:4px 10px;display:inline-block}
 .subline{margin:8px 0 0;padding-top:8px;border-top:2px dashed #c9b}
 .subline .en{font-size:18px}.subline .ja{font-size:15px}
@@ -130,8 +130,8 @@ figcaption{position:absolute;left:10px;top:10px;z-index:2;font-size:14px;font-we
     <div class="card" aria-live="polite">
       <h2><span class="rar" id="rRar">？</span><span class="stars" id="rStars">☆☆☆☆☆</span><span class="gtag" id="rGenre">ジャンル未定</span><a id="shareX" class="xbtn" target="_blank" rel="noopener" hidden>𝕏 でポスト</a></h2>
       <p class="en" id="rEn" lang="en">？？？？？</p>
-      <p class="ja" id="rJa">ガチャを回すと、英文とその意味がここに出ます</p>
-      <div class="subline" id="rSubBox" hidden><p class="en" id="rSub" lang="en"></p><p class="ja" id="rSubJa"></p></div>
+      <p class="ja" id="rJa" data-l="意味：">ガチャを回すと、英文とその意味がここに出ます</p>
+      <div class="subline" id="rSubBox" hidden><p class="en" id="rSub" lang="en"></p><p class="ja" id="rSubJa" data-l="意味："></p></div>
     </div>
   </section>
 
@@ -378,7 +378,7 @@ const vbase=w=>[w.slice(0,-3),w.slice(0,-3)+'E',w.slice(0,-4)].find(c=>c in JD.V
 const two=(e,second)=>{const[a,b]=e.split(',');return second?(b||a):a};
 function jaOf(k,v,f){
   if(k==='NOUN'||k==='CITY'||NOUNK.includes(k))return JD.N[v]||v;
-  if(k==='ADJ'||k==='COLOR'){const e=(k==='ADJ'?JD.ADJ:JD.COLOR)[v];return e?two(e,f!=='p'):v}
+  if(k==='ADJ'||k==='COLOR'){const e=(k==='ADJ'?JD.ADJ:JD.COLOR)[v];if(!e)return v;if(f==='s'){const b=two(e);return b.endsWith('い')?b.slice(0,-1):b}return two(e,f!=='p')}
   if(k==='VERB'){const e=JD.VERB[v];return e?two(e,f==='v'):v}
   if(k==='VERBING'){const b=vbase(v);return b?two(JD.VERB[b]):v}
   if(k==='VERBED')return JD.VERBED[v]||v;
@@ -401,10 +401,10 @@ function fillT(tpl,g,jaPat,extra){
   const vals=[];
   const en=tpl.replace(/\{([A-Z]+)\}/g,(_,k)=>{let v;if(k==='NOUN')v=pickNoun();else if(k==='WORD')v=pick(g.words);else if(k==='CITY')v=pick(CITY);else if(k==='SP')v=pick(VOCAB.SMALL_PRINT);else if(extra&&extra[k])v=extra[k]();else v=VOCAB[k]?pick(VOCAB[k]):k;vals.push([k,v]);return v});
   const jp=jaPat!==undefined?jaPat:JD.T[tpl];
-  const ja=jp!=null?jp.replace(/\{(\d+)([pva]?)\}/g,(_,i,f)=>vals[+i]?jaOf(vals[+i][0],vals[+i][1],f):''):gloss(en);
+  const ja=jp!=null?jp.replace(/\{(\d+)([pvas]?)\}/g,(_,i,f)=>vals[+i]?jaOf(vals[+i][0],vals[+i][1],f):''):gloss(en);
   return{en,ja};
 }
-/* 文章型テンプレート：[英語, 和訳, 格(0=並 1=上 2=特上)] */
+/* 文章型テンプレート：[英語, 和訳, 格(0=並 1=上 2=特上), 'ja'=日本語で印刷（おもしろTのみ・カードは英訳表示）] */
 const SENT=[
  ['MY STAPLE FOOD IS {CONCEPT}','私の主食は{0}です',2],
  ['MY STAPLE FOOD IS {THING}','私の主食は{0}です',1],
@@ -453,12 +453,40 @@ const SENT=[
  ['ALL I NEED IS {FOOD} AND {ANIMAL}','必要なのは{0}と{1}だけ',0],
  ['NOBODY UNDERSTANDS MY {FOOD}','誰も私の{0}をわかってくれない',1],
  ['SORRY, MY {CONCEPT} IS SOLD OUT','すみません、私の{0}は売り切れです',2],
+ ['NOT BAD AT ALL','やばくねーよ',2],
+ ['EXQUISITE','極上',2],
+ ['EPHEMERAL WOMAN','儚い女',1],
+ ['EPHEMERAL {JOB}','儚い{0}',1],
+ ['LIKE YOU TOO MUCH, EXTINCTION','好きすぎて滅',1,'ja'],
+ ['TOO MUCH {FOOD}, EXTINCTION','{0}すぎて滅',1,'ja'],
+ ['TOO {ADJ}, EXTINCTION','{0s}すぎて滅',1,'ja'],
+ ['SHORT SLEEPER','ショートスリーパー',0],
+ ['BATH CANCEL COMMUNITY','風呂キャンセル界隈',2],
+ ['{FOOD} COMMUNITY','{0}界隈',0],
+ ['100% {ADJ} {CONCEPT}','100%{0}{1}',0],
+ ['{FOOD} OVERLOAD','{0}限界突破',0],
+ ['PURE {CONCEPT} ONLY','純粋な{0}のみ',0],
+ ['POWERED BY {FOOD}','{0}で動いています',0],
+ ['DOPAMINE KID','ドパガキ',1],
+ ['SORRY ABOUT THAT','すまないねぇ',1],
+ /* 配信者の語録（日本語表示・おもしろTのみ） */
+ ['NICE TOUCH','気が利くねぇ',1,'ja'],
+ ['LET US HAVE FUN','楽しくやろぉ〜',1,'ja'],
+ ['IT IS GETTING TO YOU','効いてる効いてる',1,'ja'],
+ ['NEMOUSU','ねもうす',1,'ja'],
+ ['COURAGEOUS DISCONNECT','勇気の切断',1,'ja'],
+ ['GLAD WE ARE THIS FAR APART','良かったこの距離で',1,'ja'],
+ ['ENOUGH ALREADY, SAY YO','ふざけんのも大概にsayよ',1,'ja'],
+ ['THE DAM HAS ALREADY BROKEN','もうダムは決壊してんだよ',1,'ja'],
+ ['DO NOT CARRY IT ALL','背負うな！',1,'ja'],
+ ['JUST GO WITH IT LOL','いいからｗ',2,'ja']
 ];
+const SENT_EN=SENT.filter(x=>x[3]!=='ja');
 function genMain(gk){
   const g=VOCAB.GENRES[gk];
   /* 文章型は長さ制限ではじかれる分を見込んで7割で抽選（結果として約半々） */
   if(R()<.7){
-    if(R()<.85){const[t,j,tier]=pick(SENT);return{...fillT(t,g,j),kind:'sent',tier}}
+    if(R()<.85){const[t,j,tier,disp]=pick(gk==='funny'?SENT:SENT_EN),o=fillT(t,g,j);return disp==='ja'?{en:o.ja,ja:o.en,kind:'sent',tier,jaPrint:true}:{...o,kind:'sent',tier}}
     const p=pick(VOCAB.PHRASES);return{en:p,ja:JD.P[toAscii(p)]||gloss(p),kind:'sent',tier:1};
   }
   const r=R();let o;
@@ -488,8 +516,8 @@ const SUBT={
 const MAXLEN={street:16,minimal:22,rap:20,vapor:20,sports:28,outdoor:30,surf:32,band:34,college:32,skater:34,punk:32,y2k:34,souvenir:34,omoshiro:48};
 function rollText(s){
   const gk=VKEY[s.g]||s.g,g=VOCAB.GENRES[gk],max=MAXLEN[s.g]||30;let r=null;
-  for(let i=0;i<30;i++){r=genMain(gk);if(!JA.test(r.en)&&[...r.en].length<=max)break}
-  if(JA.test(r.en))r={...fillT(pick(g.templates),g),kind:'short',tier:0};
+  for(let i=0;i<30;i++){r=genMain(gk);if((r.jaPrint||!JA.test(r.en))&&[...r.en].length<=max)break}
+  if(!r.jaPrint&&JA.test(r.en))r={...fillT(pick(g.templates),g),kind:'short',tier:0};
   let en=r.en;
   const ex={ELEV:()=>String(rint(800,4000))};
   if(s.g==='college'||s.g==='outdoor')s.x.year=pick(VOCAB.YEAR);
@@ -498,7 +526,7 @@ function rollText(s){
   let sub=null;for(let i=0;i<10;i++){const[t,j]=pick(SUBT[s.g]);sub=fillT(t,g,j,ex);if(!JA.test(sub.en))break}
   if(JA.test(sub.en))sub={en:'',ja:''};
   if(s.g==='minimal'&&R()<.4){en=en.toLowerCase();sub.en=sub.en.toLowerCase()}
-  s.mainText=en;s.mainJa=r.ja;s.kind=r.kind;s.tier=r.tier;s.subText=sub.en;s.subJa=sub.ja;s.manual=false;
+  s.mainText=en;s.mainJa=r.ja;s.kind=r.kind;s.tier=r.tier;s.jaPrint=!!r.jaPrint;s.subText=sub.en;s.subJa=sub.ja;s.manual=false;
 }
 const GIDS=Object.keys(GEN);
 $('genre').insertAdjacentHTML('beforeend',GIDS.map(k=>`<option value="${k}">${GEN[k].name}</option>`).join(''));
@@ -829,11 +857,11 @@ function fitMobile(){
 addEventListener('resize',fitMobile);if(window.visualViewport)visualViewport.addEventListener('resize',fitMobile);
 /* ---- Xで共有 ---- */
 const SITE='https://kumakoubou006.github.io/kusodasa-tshirt/';
-const postText=s=>`【${RAR[s.rar||0][0]}】クソダサTシャツ製造機で「${s.mainText}」が出た\n意味：${s.mainJa}\n#クソダサTシャツ製造機`;
+const postText=s=>`【${RAR[s.rar||0][0]}】クソダサTシャツ製造機で「${s.mainText}」が出た\n${s.jaPrint?'英訳':'意味'}：${s.mainJa}\n#クソダサTシャツ製造機`;
 function showResult(s){
   const r=RAR[s.rar||0];$('rRar').textContent=r[0];$('rRar').style.setProperty('--rc',r[1]);$('rRar').classList.toggle('ur',s.rar===4);$('rStars').textContent=r[2];
   $('rGenre').textContent=GEN[s.g].name;
-  $('rEn').textContent=s.mainText;$('rJa').textContent=s.mainJa||'';
+  $('rEn').textContent=s.mainText;$('rEn').lang=s.jaPrint?'ja':'en';$('rJa').dataset.l=s.jaPrint?'英訳：':'意味：';$('rJa').textContent=s.mainJa||'';
   $('rSubBox').hidden=!s.subText;$('rSub').textContent=s.subText||'';$('rSubJa').textContent=s.subJa||'';
   $('shareX').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(postText(s))+'&url='+encodeURIComponent(SITE);$('shareX').hidden=false;
   fitMobile();
@@ -894,10 +922,10 @@ let finishMsg='';
 function gacha(){pull(()=>devTry(()=>{const s=rollDesign(pickG());s.img=img;s.cut=imgCut;rollText(s);return s}))}
 $('gacha').addEventListener('click',gacha);
 $('rText').addEventListener('click',()=>pull(()=>devTry(()=>{const s={...state,x:{}};const keep={dates:state.x.dates};rollText(s);s.x={...keep,...s.x};return s})));
-$('rDesign').addEventListener('click',()=>pull(()=>{const g0=$('genre').value||state.g;const s=rollDesign(g0,state.x);s.img=img;s.cut=imgCut;if(g0===state.g){for(const k of['mainText','mainJa','subText','subJa','manual','kind','tier'])s[k]=state[k]}else rollText(s);return s}));
+$('rDesign').addEventListener('click',()=>pull(()=>{const g0=$('genre').value||state.g;const s=rollDesign(g0,state.x);s.img=img;s.cut=imgCut;if(g0===state.g){for(const k of['mainText','mainJa','subText','subJa','manual','kind','tier','jaPrint'])s[k]=state[k]}else rollText(s);return s}));
 $('genre').addEventListener('change',()=>{const v=$('genre').value;msg(v?`ジャンルを「${GEN[v].name}」に固定しました。ガチャる！を押してね`:'ジャンルを全ジャンルから抽選に戻しました')});
 let deb;
-const onEdit=()=>{if(checkSecret())return;state.mainText=$('main').value;state.subText=$('sub').value;state.mainJa=gloss(state.mainText)+'（手入力のため直訳）';state.subJa=state.subText?gloss(state.subText):'';clearTimeout(deb);deb=setTimeout(()=>render(state,false),150)};
+const onEdit=()=>{if(checkSecret())return;state.mainText=$('main').value;state.subText=$('sub').value;state.mainJa=gloss(state.mainText)+'（手入力のため直訳）';state.jaPrint=false;state.subJa=state.subText?gloss(state.subText):'';clearTimeout(deb);deb=setTimeout(()=>render(state,false),150)};
 $('main').addEventListener('input',onEdit);$('sub').addEventListener('input',onEdit);
 $('hist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state={...hist[+b.dataset.i].s};render(state,false)});
 $('copy').addEventListener('click',async()=>{const t=[`${state.mainText}（${state.mainJa}）`,state.subText?`${state.subText}（${state.subJa}）`:''].filter(Boolean).join('\n');try{await navigator.clipboard.writeText(t);msg('コピーしました')}catch(e){msg('コピーできませんでした')}});
