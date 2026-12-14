@@ -50,7 +50,20 @@ h1 span{background:linear-gradient(180deg,#fff 0 18%,#ff2d95 19% 45%,#ff8a00 46%
 <style>
 .app{max-width:1240px;margin:0 auto;padding:10px 16px 24px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:start}
 @media(max-width:1000px){.app{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){
+@media(min-width:1001px){
+ .prize figure{width:min(100%,calc((100vh - 190px) * 10 / 11));margin:0 auto}
+ .machine #mach{width:max(130px,min(260px,calc((100vh - 560px) * .77)))}
+}
+@media(min-width:1001px) and (max-height:900px){
+ header{padding:10px 16px 4px}
+ h1{font-size:42px}h1 br{display:none}
+ .burst{width:70px;font-size:13px}
+ .bubble{font-size:14px;padding:8px 14px}.bubble small{display:none}
+ .app{padding-top:14px}
+}
+@media(min-width:1001px) and (max-height:700px){.machine #mach{display:none}}
+
+@media(max-width:1000px){
  header{padding:12px 56px 30px 12px;gap:6px}
  h1{font-size:clamp(20px,6.4vw,30px);transform:rotate(-2deg) skewX(-6deg);animation:none}h1 br{display:none}
  h1 span{filter:drop-shadow(2px 2px 0 var(--k)) drop-shadow(3px 3px 0 var(--p));-webkit-text-stroke:1.5px var(--k)}
@@ -179,12 +192,12 @@ figcaption{position:absolute;left:10px;top:10px;z-index:2;font-size:14px;font-we
 .up:focus-within{outline:4px solid var(--c);outline-offset:3px}
 label.f{display:grid;gap:4px;font:400 14px "DotGothic16",monospace}
 label.f input,label.f select{font:700 16px/1.3 system-ui,sans-serif;padding:11px;border:3px solid var(--k);border-radius:10px;background:#fff;width:100%;min-height:48px;box-shadow:inset 3px 3px 0 #0002}
-@media(max-width:600px){
+@media(max-width:1000px){
  .machine{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:6px 12px;padding:24px 12px 14px;text-align:left}
  #mach{width:110px;grid-row:span 2}
  .machine .count{margin:0;justify-content:flex-start}
  .machine .count b span{font-size:18px;padding:4px 5px}
- .dock{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;gap:8px;padding:6px 10px calc(10px + env(safe-area-inset-bottom));background:var(--k);border-top:4px solid var(--p);box-shadow:0 -6px 0 rgba(26,16,51,.25)}
+ .dock{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;gap:8px;padding:6px max(10px,calc((100% - 720px) / 2)) calc(10px + env(safe-area-inset-bottom));background:var(--k);border-top:4px solid var(--p);box-shadow:0 -6px 0 rgba(26,16,51,.25)}
  .dock #msg{padding:0 2px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0}
  .quick{gap:8px}
  .quick .up,.quick .btn,#genre{min-height:44px;font-size:13px;padding:4px 6px;box-shadow:0 3px 0 #000}
@@ -194,7 +207,7 @@ label.f input,label.f select{font:700 16px/1.3 system-ui,sans-serif;padding:11px
  .actions .btn.sm{min-height:58px;font-size:12px;box-shadow:0 3px 0 #000}
  body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 }
-@media(max-width:600px) and (max-height:640px){
+@media(max-width:1000px) and (max-height:640px){
  .dock #msg{display:none}
  .quick .up,.quick .btn,#genre{min-height:40px}
  .actions .cta,.actions .btn.sm{min-height:50px}.actions .cta{font-size:22px}
@@ -851,7 +864,7 @@ const fontsReady=new Promise(r=>{const l=$('gf');if(l.sheet)r();else{l.onload=r;
 /* スマホ：画面の高さ・操作バー・カードの高さを測って、景品とカードが1画面に収まる大きさにする */
 function fitMobile(){
   const f=$('fig');
-  if(!matchMedia('(max-width:600px)').matches){f.style.width='';return}
+  if(!matchMedia('(max-width:1000px)').matches){f.style.width='';return}
   const dock=document.querySelector('.dock').offsetHeight,card=document.querySelector('.card').offsetHeight,full=f.parentElement.clientWidth-16;
   const avail=(window.visualViewport?visualViewport.height:innerHeight)-dock-card-74;
   f.style.width=Math.round(Math.max(140,Math.min(full,avail*10/11)))+'px';
@@ -907,7 +920,7 @@ async function pull(make){
   const s=make();rollRar(s);state=s;count++;try{localStorage.setItem('kusodasa-count',count)}catch(e){}showCount();
   const col=RAR[s.rar][1],veil=$('veil'),mach=$('mach');
   const rp=render(s,true);
-  if(matchMedia('(max-width:600px)').matches)document.querySelector('.prize').scrollIntoView({block:'start',behavior:RM.matches?'auto':'smooth'});
+  if(matchMedia('(max-width:1000px)').matches)document.querySelector('.prize').scrollIntoView({block:'start',behavior:RM.matches?'auto':'smooth'});
   if(RM.matches){await rp;finish(s);return}
   mach.style.setProperty('--dc',col);$('capsule').style.setProperty('--cc',s.rar===4?'linear-gradient(90deg,#ff3b3b,#ffb800,#3dff6e,#00d4ff,#b14cff)':col);
   veil.classList.remove('open');veil.classList.add('on');
@@ -918,7 +931,7 @@ async function pull(make){
   await sleep(650);veil.classList.remove('on','open');mach.classList.remove('turn','fall');
   finish(s);
 }
-function finish(s){spinning=false;if(matchMedia('(max-width:600px)').matches){const c=document.querySelector('.card').getBoundingClientRect().bottom,d=document.querySelector('.dock').getBoundingClientRect().top;if(c>d-6)scrollBy({top:c-d+10,behavior:RM.matches?'auto':'smooth'})}['gacha','rText','rDesign','main','sub','copy','shareImg','save'].forEach(id=>$(id).disabled=false);if(DEV&&devRar>=0&&s.rar!==devRar)finishMsg=`※指定した${RAR[devRar][0]}は、この英文では出せないため通常の抽選になりました`;
+function finish(s){spinning=false;if(matchMedia('(max-width:1000px)').matches){const c=document.querySelector('.card').getBoundingClientRect().bottom,d=document.querySelector('.dock').getBoundingClientRect().top;if(c>d-6)scrollBy({top:c-d+10,behavior:RM.matches?'auto':'smooth'})}['gacha','rText','rDesign','main','sub','copy','shareImg','save'].forEach(id=>$(id).disabled=false);if(DEV&&devRar>=0&&s.rar!==devRar)finishMsg=`※指定した${RAR[devRar][0]}は、この英文では出せないため通常の抽選になりました`;
   ticker(s);msg(`${RAR[s.rar][0]}が出ました！ 「${s.mainText}」`+finishMsg);finishMsg=''}
 let finishMsg='';
 function gacha(){pull(()=>devTry(()=>{const s=rollDesign(pickG());s.img=img;s.cut=imgCut;rollText(s);return s}))}
