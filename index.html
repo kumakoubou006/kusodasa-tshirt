@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffe600">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23fff' stroke='%231a1033' stroke-width='5'/%3E%3Cpath d='M4 32a28 28 0 0 1 56 0z' fill='%23ff2d95' stroke='%231a1033' stroke-width='5'/%3E%3C/svg%3E">
-<link id="gf" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Anton&family=Archivo+Black&family=Bitter:wght@700&family=Black+Ops+One&family=Bungee&family=Creepster&family=Dela+Gothic+One&family=DotGothic16&family=Fredoka:wght@700&family=Graduate&family=Inter:wght@400;700&family=Jost:ital,wght@1,800&family=Lobster&family=M+PLUS+Rounded+1c:wght@500;800&family=Metal+Mania&family=Orbitron:wght@700&family=Oswald:wght@600&family=Pacifico&family=Permanent+Marker&family=Pirata+One&family=Playfair+Display:wght@700&family=Righteous&family=Rubik+Mono+One&family=Shrikhand&family=Special+Elite&family=UnifrakturMaguntia&family=Yellowtail&display=swap">
+<link id="gf" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Anton&family=Archivo+Black&family=Bitter:wght@700&family=Black+Ops+One&family=Bungee&family=Creepster&family=Dela+Gothic+One&family=DotGothic16&family=Fredoka:wght@700&family=Graduate&family=Hachi+Maru+Pop&family=Potta+One&family=Rampart+One&family=Reggae+One&family=Yuji+Boku&family=Inter:wght@400;700&family=Jost:ital,wght@1,800&family=Lobster&family=M+PLUS+Rounded+1c:wght@500;800&family=Metal+Mania&family=Orbitron:wght@700&family=Oswald:wght@600&family=Pacifico&family=Permanent+Marker&family=Pirata+One&family=Playfair+Display:wght@700&family=Righteous&family=Rubik+Mono+One&family=Shrikhand&family=Special+Elite&family=UnifrakturMaguntia&family=Yellowtail&display=swap">
 <style>
 :root{color-scheme:light;--y:#ffe600;--k:#1a1033;--p:#ff2d95;--c:#00d4ff;--g:#3dff6e;--o:#ff8a00;--w:#fffdf2}
 *{box-sizing:border-box;min-width:0}
@@ -351,7 +351,7 @@ const clamp=v=>v<0?0:v>255?255:v;
 
 /* ================= 色・フォント ================= */
 const C={wh:'#f5f5f2',bk:'#1b1b1d',gr:'#b8b8b4',nv:'#23304d',mr:'#6b1f2e',fg:'#2f5a3a',kh:'#b8a77a',sand:'#e6dcc6',sky:'#9cd0ef',pk:'#f6c1d3',lav:'#c9b8ea',org:'#ef8a2a',yel:'#f3d34a',red:'#c8202e',roy:'#2747a8',crm:'#f1ead8',mint:'#b2e6d4',ch:'#3a3a3c'};
-const F={anton:{n:'Anton'},archivo:{n:'Archivo Black'},jost:{n:'Jost',w:800,i:1},grad:{n:'Graduate'},alfa:{n:'Alfa Slab One'},unif:{n:'UnifrakturMaguntia'},metal:{n:'Metal Mania'},pirata:{n:'Pirata One'},bungee:{n:'Bungee'},rubik:{n:'Rubik Mono One'},marker:{n:'Permanent Marker'},creep:{n:'Creepster'},shrik:{n:'Shrikhand'},right:{n:'Righteous'},oswald:{n:'Oswald',w:600},bitter:{n:'Bitter',w:700},lobster:{n:'Lobster'},pacifico:{n:'Pacifico'},fredoka:{n:'Fredoka',w:700},yellow:{n:'Yellowtail'},inter:{n:'Inter',w:400},interB:{n:'Inter',w:700},playfair:{n:'Playfair Display',w:700},elite:{n:'Special Elite'},ops:{n:'Black Ops One'},orbit:{n:'Orbitron',w:700},dela:{n:'Dela Gothic One'}};
+const F={anton:{n:'Anton'},archivo:{n:'Archivo Black'},jost:{n:'Jost',w:800,i:1},grad:{n:'Graduate'},alfa:{n:'Alfa Slab One'},unif:{n:'UnifrakturMaguntia'},metal:{n:'Metal Mania'},pirata:{n:'Pirata One'},bungee:{n:'Bungee'},rubik:{n:'Rubik Mono One'},marker:{n:'Permanent Marker'},creep:{n:'Creepster'},shrik:{n:'Shrikhand'},right:{n:'Righteous'},oswald:{n:'Oswald',w:600},bitter:{n:'Bitter',w:700},lobster:{n:'Lobster'},pacifico:{n:'Pacifico'},fredoka:{n:'Fredoka',w:700},yellow:{n:'Yellowtail'},inter:{n:'Inter',w:400},interB:{n:'Inter',w:700},playfair:{n:'Playfair Display',w:700},elite:{n:'Special Elite'},ops:{n:'Black Ops One'},orbit:{n:'Orbitron',w:700},dela:{n:'Dela Gothic One'},yuji:{n:'Yuji Boku'},rampart:{n:'Rampart One'},reggae:{n:'Reggae One'},hachi:{n:'Hachi Maru Pop'},potta:{n:'Potta One'}};
 const RANSOM=[F.anton,F.archivo,F.alfa,F.elite,F.ops,F.playfair,F.bungee,F.pacifico,F.unif];
 const fontStr=(f,s)=>`${f.i?'italic ':''}${f.w||400} ${Math.max(1,s)}px "${f.n}", sans-serif`;
 function inkFor(bg,pal,avoid){const ok=pal.filter(c=>c!==avoid&&Math.abs(lum(c)-lum(bg))>.3);return ok.length?pick(ok):(lum(bg)>.5?'#111111':'#ffffff')}
@@ -379,7 +379,9 @@ const GEN={
  punk:{name:'パンク / DIY',shirts:[C.wh,C.bk,'#3b3b3b'],inks:['#111111','#ffffff','#e3122d'],fonts:[F.anton],subs:[F.ops,F.elite],fx:['xerox','mono','misreg','invert'],frames:['jagged','rect'],distress:.4},
  vapor:{name:'ヴェイパーウェイヴ',shirts:[C.wh,C.bk,C.lav,'#a5e6f5',C.pk],inks:['#ff71ce','#01cdfe','#b967ff','#111111','#ffffff'],fonts:[F.dela],subs:[F.dela],fx:['glitch','chroma','scan','gradmap','pixel','mirror','pop4'],frames:['rect','circle'],distress:0},
  sports:{name:'スポーツ',shirts:[C.roy,C.red,C.wh,C.gr,C.nv,'#1b6b3a',C.yel],inks:['#ffffff','#f3c623','#111111','#c8202e','#1f2a44'],fonts:[F.grad,F.bungee,F.alfa],subs:[F.grad,F.oswald],fx:['duotone','mono','posterize'],frames:['shield','circle'],distress:.4},
- omoshiro:{name:'おもしろT',shirts:[C.wh,C.wh,C.bk],inks:['#111111','#ffffff'],fonts:[F.dela],subs:[F.dela],fx:['none','xerox'],frames:['rect'],distress:0}
+ omoshiro:{name:'おもしろT',shirts:[C.wh,C.wh,C.bk],inks:['#111111','#ffffff'],fonts:[F.dela],subs:[F.dela],fx:['none','xerox'],frames:['rect'],distress:0},
+ /* 日本語の文が出たときの専用デザイン（ジャンル抽選の対象外） */
+ jp:{name:'日本語T',shirts:[C.wh,C.wh,C.bk,'#b3001b',C.nv,C.gr,C.crm],inks:['#111111','#ffffff','#c8102e','#f3c623'],fonts:[F.yuji,F.yuji,F.dela,F.rampart,F.reggae,F.hachi,F.potta],subs:[F.oswald,F.anton,F.inter],fx:['none','none','mono','duotone','fade'],frames:['rect','circle','round'],distress:.2}
 };
 
 /* ================= 英文と和訳（vocab.js / vocab_ja.js） ================= */
@@ -417,7 +419,7 @@ function fillT(tpl,g,jaPat,extra){
   const ja=jp!=null?jp.replace(/\{(\d+)([pvas]?)\}/g,(_,i,f)=>vals[+i]?jaOf(vals[+i][0],vals[+i][1],f):''):gloss(en);
   return{en,ja};
 }
-/* 文章型テンプレート：[英語, 和訳, 格(0=並 1=上 2=特上), 'ja'=日本語で印刷（おもしろTのみ・カードは英訳表示）] */
+/* 文章型テンプレート：[英語, 和訳, 格(0=並 1=上 2=特上), 'ja'=日本語で印刷（日本語Tデザイン・カードは英訳表示）] */
 const SENT=[
  ['MY STAPLE FOOD IS {CONCEPT}','私の主食は{0}です',2],
  ['MY STAPLE FOOD IS {THING}','私の主食は{0}です',1],
@@ -466,8 +468,6 @@ const SENT=[
  ['ALL I NEED IS {FOOD} AND {ANIMAL}','必要なのは{0}と{1}だけ',0],
  ['NOBODY UNDERSTANDS MY {FOOD}','誰も私の{0}をわかってくれない',1],
  ['SORRY, MY {CONCEPT} IS SOLD OUT','すみません、私の{0}は売り切れです',2],
- ['NOT BAD AT ALL','やばくねーよ',2],
- ['EXQUISITE','極上',2],
  ['NOT BAD AT ALL','やばくねーよ',2,'ja'],
  ['EXQUISITE','極上',2,'ja'],
  ['EPHEMERAL WOMAN','儚い女',1],
@@ -484,7 +484,7 @@ const SENT=[
  ['POWERED BY {FOOD}','{0}で動いています',0],
  ['DOPAMINE KID','ドパガキ',1,'ja'],
  ['SORRY ABOUT THAT','すまないねぇ',1],
- /* 配信者の語録（日本語表示・おもしろTのみ） */
+ /* 配信者の語録（日本語表示） */
  ['NICE TOUCH','気が利くねぇ',1,'ja'],
  ['LET US HAVE FUN','楽しくやろぉ〜',1,'ja'],
  ['IT IS GETTING TO YOU','効いてる効いてる',1,'ja'],
@@ -496,12 +496,17 @@ const SENT=[
  ['DO NOT CARRY IT ALL','背負うな！',1,'ja'],
  ['JUST GO WITH IT LOL','いいからｗ',2,'ja']
 ];
-const SENT_EN=SENT.filter(x=>x[3]!=='ja');
+const SENT_EN=SENT.filter(x=>x[3]!=='ja'),SENT_JA=SENT.filter(x=>x[3]==='ja');
+/* 日本語の文（'ja'）は、文章型の抽選のうち7%で出て、出たら「日本語T」デザインになる */
 function genMain(gk){
+  if(gk==='jp'){const[t,j,tier]=pick(SENT_JA),o=fillT(t,VOCAB.GENRES.funny,j);return{en:o.ja,ja:o.en,kind:'sent',tier,jaPrint:true}}
   const g=VOCAB.GENRES[gk];
   /* 文章型は長さ制限ではじかれる分を見込んで7割で抽選（結果として約半々） */
   if(R()<.7){
-    if(R()<.85){const[t,j,tier,disp]=pick(gk==='funny'?SENT:SENT_EN),o=fillT(t,g,j);return disp==='ja'?{en:o.ja,ja:o.en,kind:'sent',tier,jaPrint:true}:{...o,kind:'sent',tier}}
+    if(R()<.85){
+      if(R()<.07)return genMain('jp');
+      const[t,j,tier]=pick(SENT_EN);return{...fillT(t,g,j),kind:'sent',tier};
+    }
     const p=pick(VOCAB.PHRASES);return{en:p,ja:JD.P[toAscii(p)]||gloss(p),kind:'sent',tier:1};
   }
   const r=R();let o;
@@ -525,13 +530,16 @@ const SUBT={
  punk:[['DIY OR DIE','自分でやるか死ぬか'],['{CONCEPT} NOW','今すぐ{0}を'],['NO {CONCEPT}','{0}はいらない'],['{NOUN} ARMY','{0}軍団'],['{WORD}','{0}']],
  vapor:[['{WORD}','{0}'],['{WORD} {YEAR}','{0} {1}'],['{WORD} {NOUN}','{0a}{1}']],
  sports:[['{CONCEPT} DIVISION','{0}地区'],['{NOUN} LEAGUE {YEAR}','{0}リーグ{1}'],['CHAMPIONS {YEAR}','{0}年王者'],['{WORD} {YEAR}','{0} {1}']],
- omoshiro:[['{SP}','{0}'],['',''],['',''],['','']]
+ omoshiro:[['{SP}','{0}'],['',''],['',''],['','']],
+ jp:[['','']]
 };
 /* レイアウトに収まる長さ（超えたら引き直す） */
-const MAXLEN={street:16,minimal:22,rap:20,vapor:20,sports:28,outdoor:30,surf:32,band:34,college:32,skater:34,punk:32,y2k:34,souvenir:34,omoshiro:48};
+const MAXLEN={street:16,minimal:22,rap:20,vapor:20,sports:28,outdoor:30,surf:32,band:34,college:32,skater:34,punk:32,y2k:34,souvenir:34,omoshiro:48,jp:26};
 function rollText(s){
-  const gk=VKEY[s.g]||s.g,g=VOCAB.GENRES[gk],max=MAXLEN[s.g]||30;let r=null;
-  for(let i=0;i<30;i++){r=genMain(gk);if((r.jaPrint||!JA.test(r.en))&&[...r.en].length<=max)break}
+  const gk=VKEY[s.g]||s.g,g=VOCAB.GENRES[gk]||VOCAB.GENRES.funny,max=MAXLEN[s.g]||30;let r=null;
+  for(let i=0;i<30;i++){r=genMain(gk);if((r.jaPrint?[...r.en].length<=MAXLEN.jp:!JA.test(r.en)&&[...r.en].length<=max))break}
+  /* 日本語の文が出たら、デザインを日本語Tに切り替える */
+  if(r.jaPrint&&s.g!=='jp'){const x=s.x;Object.assign(s,rollDesign('jp',x))}
   if(!r.jaPrint&&JA.test(r.en))r={...fillT(pick(g.templates),g),kind:'short',tier:0};
   let en=r.en;
   const ex={ELEV:()=>String(rint(800,4000))};
@@ -543,8 +551,8 @@ function rollText(s){
   if(s.g==='minimal'&&R()<.4){en=en.toLowerCase();sub.en=sub.en.toLowerCase()}
   s.mainText=en;s.mainJa=r.ja;s.kind=r.kind;s.tier=r.tier;s.jaPrint=!!r.jaPrint;s.subText=sub.en;s.subJa=sub.ja;s.manual=false;
 }
-const GIDS=Object.keys(GEN);
-$('genre').insertAdjacentHTML('beforeend',GIDS.map(k=>`<option value="${k}">${GEN[k].name}</option>`).join(''));
+const GIDS=Object.keys(GEN).filter(k=>k!=='jp');
+$('genre').insertAdjacentHTML('beforeend',GIDS.map(k=>`<option value="${k}">${GEN[k].name}</option>`).join('')+'<option value="jp">日本語T（日本語の文だけ）</option>');
 
 function rollDesign(gid,x){
   const G=GEN[gid];const shirt=pick(G.shirts);
@@ -561,6 +569,7 @@ function rollDesign(gid,x){
   if(gid==='souvenir')s.bg=R()<.5?'rays':'none';
   if(gid==='college'||gid==='sports')s.mfill=R()<.5?ink:ink2;
   if(gid==='omoshiro')s.withImg=R()<.6;
+  if(gid==='jp'){s.v=rint(0,2);s.withImg=R()<.75;s.hanko=R()<.6?pick(['認定','極','公式','本物','ダサ']):'';s.jsh=R()<.35}
   return s;
 }
 
@@ -810,6 +819,37 @@ const LAY={
   if(s.v===0){const ib=IMG(s,CX,545,240,280,{stroke:s.ink,lw:7});text(s.subText,s.subFont,CX,ib+24,420,46,{fill:s.ink})}
   else{lines([String(s.x.num||7)],s.font,250,CX,365,{fill:s.mfill,sc:st.sc,sw:.08});IMG(s,CX,720,150,150,{shape:'circle',stroke:s.ink,lw:6});text(s.subText,s.subFont,CX,812,380,40,{fill:s.ink})}
  },
+ jp(s){
+  /* 日本語T：日本語を大きく、英訳を小さく。縦書き・枠囲み・ハンコのバリエーション */
+  const jt=s.mainText,en=s.mainJa||'',f=s.font,ch=[...jt];
+  const st={fill:s.ink,sh:s.jsh?s.ink2:null,sd:.05};
+  const enSt={fill:s.ink2===s.shirt?s.ink:s.ink2};
+  const hanko=(x,y,sz)=>{if(!s.hanko)return;g.save();g.translate(x,y);g.rotate(-.12);g.fillStyle='#c8102e';shapePath('round',0,0,sz,sz,s);g.fill();g.fillStyle='#fff';g.font=fontStr(F.dela,sz*.36);g.textAlign='center';g.textBaseline='middle';const hc=[...s.hanko];hc.forEach((c,i)=>g.fillText(c,hc.length===1?0:(i%2?-1:1)*0, hc.length===1?0:(i-(hc.length-1)/2)*sz*.4));g.restore()};
+  const vertOK=ch.length<=8&&!/[A-Za-z0-9ｗ！!？?〜ー…、。]/.test(jt);
+  if(s.v===1&&vertOK){
+    const size=Math.min(150,600/ch.length),x=630,top=225;
+    g.font=fontStr(f,size);g.textAlign='center';g.textBaseline='middle';
+    for(let p=0;p<3;p++)ch.forEach((c,i)=>paint(p,c,x,top+size*(i+.5),size,st,0,1,x-size/2,x+size/2));
+    hanko(x,top+size*ch.length+75,110);
+    const ib=IMG(s,410,450,230,300);
+    if('letterSpacing' in g)g.letterSpacing='3px';text(en,s.subFont,410,ib+24,260,30,enSt,2);if('letterSpacing' in g)g.letterSpacing='0px';
+    return;
+  }
+  /* 横書き：日本語を最大2行に収める */
+  const MW=s.hanko&&s.v!==2?370:470;/* ハンコがあるときは右側を空けておく */
+  let L=[jt],size;g.font=fontStr(f,140);size=Math.min(140,140*MW/Math.max(1,g.measureText(jt).width));
+  if(size<64&&ch.length>5){
+    /* 改行位置：真ん中付近で、句読点・空白・助詞の後ろを優先。小さい「ぇ」や「ー」の前では切らない */
+    const n=ch.length,mid=n/2;let best=Math.round(mid),bs=-99;
+    for(let k=2;k<=n-2;k++){let sc=-Math.abs(k-mid);const a=ch[k-1],c=ch[k];if('、。！？!? 　'.includes(a))sc+=4;else if('はがをのでにもとへや'.includes(a))sc+=2;if('ぁぃぅぇぉゃゅょっァィゥェォャュョッー〜ｗ、。！？'.includes(c))sc-=6;if(/[A-Za-z]/.test(a)&&/[A-Za-z]/.test(c))sc-=6;if(sc>bs){bs=sc;best=k}}
+    L=[ch.slice(0,best).join('').trim(),ch.slice(best).join('').trim()];const w=Math.max(...L.map(l=>g.measureText(l).width));size=Math.min(120,140*MW/w)}
+  let top=s.withImg?240:330;
+  if(s.v===2){const h=L.length*size*1.15+40;g.strokeStyle=s.ink;g.lineWidth=8;g.strokeRect(CX-250,top-24,500,h);g.lineWidth=2;g.strokeRect(CX-238,top-12,476,h-24)}
+  const b=lines(L,f,size,CX,top,st);
+  {g.font=fontStr(f,size);const w=Math.max(...L.map(l=>g.measureText(l).width));s.v===2?hanko(CX+250,top-22,96):hanko(Math.min(740,CX+w/2+58),top+size*.45,92)}
+  if('letterSpacing' in g)g.letterSpacing='4px';const b2=text(en,s.subFont,CX,b+(s.v===2?30:14),440,34,enSt,2);if('letterSpacing' in g)g.letterSpacing='0px';
+  if(s.withImg)IMG(s,CX,b2+30+130,280,260);
+ },
  omoshiro(s){
   const r=fit(s.mainText,F.dela,460,130,3),h=r.lines.length*r.size*1.1,top=s.withImg?240:430-h/2;
   const b=lines(r.lines,F.dela,r.size,CX,top,{fill:s.ink});
@@ -884,7 +924,7 @@ function showResult(s){
 async function render(s,push){
   const my=++token;await fontsReady;
   const fs=[s.font,s.subFont,F.inter,...(s.g==='punk'?RANSOM:[])];
-  try{await Promise.all(fs.map(f=>document.fonts.load(fontStr(f,60),'AZ')))}catch(e){}
+  try{await Promise.all(fs.map(f=>document.fonts.load(fontStr(f,60),s.jaPrint&&f===s.font?s.mainText:'AZ')))}catch(e){}
   if(my!==token)return;
   draw(s);
   $('out').src=main.toDataURL('image/png');$('out').hidden=false;$('empty').hidden=true;$('cap').hidden=false;
@@ -937,7 +977,7 @@ let finishMsg='';
 function gacha(){pull(()=>devTry(()=>{const s=rollDesign(pickG());s.img=img;s.cut=imgCut;rollText(s);return s}))}
 $('gacha').addEventListener('click',gacha);
 $('rText').addEventListener('click',()=>pull(()=>devTry(()=>{const s={...state,x:{}};const keep={dates:state.x.dates};rollText(s);s.x={...keep,...s.x};return s})));
-$('rDesign').addEventListener('click',()=>pull(()=>{const g0=$('genre').value||state.g;const s=rollDesign(g0,state.x);s.img=img;s.cut=imgCut;if(g0===state.g){for(const k of['mainText','mainJa','subText','subJa','manual','kind','tier','jaPrint'])s[k]=state[k]}else rollText(s);return s}));
+$('rDesign').addEventListener('click',()=>pull(()=>{const g0=state.jaPrint?'jp':($('genre').value||state.g);const s=rollDesign(g0,state.x);s.img=img;s.cut=imgCut;if(g0===state.g){for(const k of['mainText','mainJa','subText','subJa','manual','kind','tier','jaPrint'])s[k]=state[k]}else rollText(s);return s}));
 $('genre').addEventListener('change',()=>{const v=$('genre').value;msg(v?`ジャンルを「${GEN[v].name}」に固定しました。ガチャる！を押してね`:'ジャンルを全ジャンルから抽選に戻しました')});
 let deb;
 const onEdit=()=>{if(checkSecret())return;state.mainText=$('main').value;state.subText=$('sub').value;state.mainJa=gloss(state.mainText)+'（手入力のため直訳）';state.jaPrint=false;state.subJa=state.subText?gloss(state.subText):'';clearTimeout(deb);deb=setTimeout(()=>render(state,false),150)};
