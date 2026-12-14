@@ -892,8 +892,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let count=0;try{count=+localStorage.getItem('kusodasa-count')||0}catch(e){}
 function showCount(){$('cnt').innerHTML=String(count).padStart(4,'0').split('').map(d=>`<span>${d}</span>`).join('')}
 showCount();
-/* レア度：短い語句 N/R、文章型 並 R/SR・上 SR/SSR・特上 SSR/UR */
-function rollRar(s){if(DEV&&devRar>=0&&devOk(s,devRar)){s.rar=devRar;return}const x=R();s.rar=s.kind!=='sent'?(x<.7?0:1):s.tier===2?(x<.7?3:4):s.tier===1?(x<.6?2:3):(x<.6?1:2)}
+/* レア度：短い語句 N70/R30、文章型 並 R70/SR30・上 SR75/SSR25・特上 SSR75/UR25 */
+function rollRar(s){if(DEV&&devRar>=0&&devOk(s,devRar)){s.rar=devRar;return}const x=R();s.rar=s.kind!=='sent'?(x<.7?0:1):s.tier===2?(x<.75?3:4):s.tier===1?(x<.75?2:3):(x<.7?1:2)}
 function ticker(s){
   const g=pick(GIDS),parts=['★☆★ クソダサTシャツ製造機へようこそ！ ★☆★',s?`最新の景品：「${s.mainText}」＝${s.mainJa}`:'',`本日のラッキージャンル：${GEN[g].name}`,'1回0円・何回でも回せます','文章が出たら当たり！ URは特上の文章からしか出ない'].filter(Boolean).join('　　');
   $('tick').textContent=parts+'　　　　'+parts+'　　　　';
