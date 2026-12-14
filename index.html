@@ -58,11 +58,12 @@ h1 span{background:linear-gradient(180deg,#fff 0 18%,#ff2d95 19% 45%,#ff8a00 46%
  .bubble{display:none}
  .prize{scroll-margin-top:24px}
  figcaption{display:none}
- .prize figure{width:min(100%,max(180px,calc((100dvh - 470px) * 10 / 11)));margin:0 auto}
+ .prize figure{max-width:100%;margin:0 auto}
+ figure .empty{font-size:16px}
  .card{margin-top:10px}
  .card h2{margin-bottom:4px}.rar{font-size:16px;padding:4px 9px}.stars{font-size:15px}
- .en{font-size:20px}.ja{font-size:15px;margin-bottom:2px}
- .subline{margin-top:4px;padding-top:4px}.subline .en{font-size:15px}.subline .ja{font-size:13px}
+ .en{font-size:18px;margin:2px 0}.ja{font-size:14px;margin-bottom:0}
+ .subline{margin-top:4px;padding-top:4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px}.subline .en{font-size:13px;margin:0}.subline .ja{font-size:12px}.subline .ja::before{content:"＝"}
  .app{padding:6px 10px 20px;gap:22px}
  .prize{padding:22px 8px 10px}
  .card{padding:10px 12px 12px}
@@ -188,6 +189,12 @@ label.f input,label.f select{font:700 16px/1.3 system-ui,sans-serif;padding:11px
  .actions .cta{min-height:58px;font-size:25px;animation:none;box-shadow:0 4px 0 #000,inset 0 -6px 0 #0003,inset 0 5px 0 #fff8}
  .actions .btn.sm{min-height:58px;font-size:12px;box-shadow:0 3px 0 #000}
  body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+}
+@media(max-width:600px) and (max-height:640px){
+ .dock #msg{display:none}
+ .quick .up,.quick .btn,#genre{min-height:40px}
+ .actions .cta,.actions .btn.sm{min-height:50px}.actions .cta{font-size:22px}
+ body{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
  .machine{grid-template-columns:90px minmax(0,1fr)}#mach{width:90px}
  .machine::after{content:"↓ 画面の下のボタンで回せるよ";font:400 13px "DotGothic16",monospace;color:#fff;text-shadow:1px 1px 0 var(--k)}
  .menu{padding:22px 12px 14px}
@@ -224,7 +231,7 @@ label.f input,label.f select{font:700 16px/1.3 system-ui,sans-serif;padding:11px
         <div class="quick">
           <label class="up">画像を選ぶ<input id="file" type="file" accept="image/*"></label>
           <button id="cutOpen" class="btn">切り抜く</button>
-          <select id="genre" aria-label="ジャンル"><option value="">ジャンル：おまかせ</option></select>
+          <select id="genre" aria-label="ジャンル"><option value="">全ジャンル</option></select>
         </div>
         <div class="actions">
           <button id="rText" class="btn sm" disabled>英文<br>だけ変える</button>
@@ -796,11 +803,21 @@ function draw(s){
 let img=null,state=null,token=0;const hist=[];
 const RAR=[['N','#8a8f98','★'],['R','#2f7bff','★★'],['SR','#b14cff','★★★'],['SSR','#ffb800','★★★★'],['UR','#ff2d95','★★★★★']];
 const fontsReady=new Promise(r=>{const l=$('gf');if(l.sheet)r();else{l.onload=r;l.onerror=r}setTimeout(r,4000)});
+/* スマホ：画面の高さ・操作バー・カードの高さを測って、景品とカードが1画面に収まる大きさにする */
+function fitMobile(){
+  const f=$('fig');
+  if(!matchMedia('(max-width:600px)').matches){f.style.width='';return}
+  const dock=document.querySelector('.dock').offsetHeight,card=document.querySelector('.card').offsetHeight,full=f.parentElement.clientWidth-16;
+  const avail=(window.visualViewport?visualViewport.height:innerHeight)-dock-card-74;
+  f.style.width=Math.round(Math.max(140,Math.min(full,avail*10/11)))+'px';
+}
+addEventListener('resize',fitMobile);if(window.visualViewport)visualViewport.addEventListener('resize',fitMobile);
 function showResult(s){
   const r=RAR[s.rar||0];$('rRar').textContent=r[0];$('rRar').style.setProperty('--rc',r[1]);$('rRar').classList.toggle('ur',s.rar===4);$('rStars').textContent=r[2];
   $('rGenre').textContent=GEN[s.g].name;
   $('rEn').textContent=s.mainText;$('rJa').textContent=s.mainJa||'';
   $('rSubBox').hidden=!s.subText;$('rSub').textContent=s.subText||'';$('rSubJa').textContent=s.subJa||'';
+  fitMobile();
 }
 async function render(s,push){
   const my=++token;await fontsReady;
@@ -852,12 +869,12 @@ async function pull(make){
   await sleep(650);veil.classList.remove('on','open');mach.classList.remove('turn','fall');
   finish(s);
 }
-function finish(s){spinning=false;['gacha','rText','rDesign','main','sub','copy','save'].forEach(id=>$(id).disabled=false);ticker(s);msg(`${RAR[s.rar][0]}が出ました！ 「${s.mainText}」`)}
+function finish(s){spinning=false;if(matchMedia('(max-width:600px)').matches){const c=document.querySelector('.card').getBoundingClientRect().bottom,d=document.querySelector('.dock').getBoundingClientRect().top;if(c>d-6)scrollBy({top:c-d+10,behavior:RM.matches?'auto':'smooth'})}['gacha','rText','rDesign','main','sub','copy','save'].forEach(id=>$(id).disabled=false);ticker(s);msg(`${RAR[s.rar][0]}が出ました！ 「${s.mainText}」`)}
 function gacha(){pull(()=>{const s=rollDesign(pickG());s.img=img;s.cut=imgCut;rollText(s);return s})}
 $('gacha').addEventListener('click',gacha);
 $('rText').addEventListener('click',()=>pull(()=>{const s={...state,x:{}};const keep={dates:state.x.dates};rollText(s);s.x={...keep,...s.x};return s}));
 $('rDesign').addEventListener('click',()=>pull(()=>{const g0=$('genre').value||state.g;const s=rollDesign(g0,state.x);s.img=img;s.cut=imgCut;if(g0===state.g){for(const k of['mainText','mainJa','subText','subJa','manual','kind','tier'])s[k]=state[k]}else rollText(s);return s}));
-$('genre').addEventListener('change',()=>{const v=$('genre').value;msg(v?`ジャンルを「${GEN[v].name}」に固定しました。ガチャる！を押してね`:'ジャンルをおまかせにしました')});
+$('genre').addEventListener('change',()=>{const v=$('genre').value;msg(v?`ジャンルを「${GEN[v].name}」に固定しました。ガチャる！を押してね`:'ジャンルを全ジャンルから抽選に戻しました')});
 let deb;
 const onEdit=()=>{state.mainText=$('main').value;state.subText=$('sub').value;state.mainJa=gloss(state.mainText)+'（手入力のため直訳）';state.subJa=state.subText?gloss(state.subText):'';clearTimeout(deb);deb=setTimeout(()=>render(state,false),150)};
 $('main').addEventListener('input',onEdit);$('sub').addEventListener('input',onEdit);
@@ -944,7 +961,7 @@ $('cutOk').addEventListener('click',()=>{
   msg(imgCut?'背景を消しました。「ガチャる！」を押すとプリントされます':'選んだ範囲で切り抜きました。「ガチャる！」を押すとプリントされます');
 });
 
-ticker(null);
+ticker(null);fitMobile();
 }
 </script>
 </body>
