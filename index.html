@@ -745,7 +745,10 @@ function IMG(s,cx,cy,w,h,o={}){
   g.restore();
   return cy+h/2+(sh==='sticker'||sh==='heart'?14:0);
 }
-function rays(cx,cy,r,c){g.fillStyle=c;const n=18;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,r,a,a+Math.PI/n);g.closePath();g.fill()}}
+/* 赤っぽい色か（光線を赤くすると旭日旗に見えるので避ける） */
+function reddish(c){const[r,gg,b]=rgb(c),mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);if(mx-mn<60)return false;let h;if(mx===r)h=((gg-b)/(mx-mn)+6)%6;else if(mx===gg)h=(b-r)/(mx-mn)+2;else h=(r-gg)/(mx-mn)+4;h*=60;return h<30||h>330}
+function rayColor(s){if(!reddish(s.ink2))return s.ink2;const ok=['#f3c623','#1a5fd0','#2f9e44','#7b2cbf','#111111','#ffffff'].filter(c=>Math.abs(lum(c)-lum(s.shirt))>.25&&c!==s.ink);return ok.length?ok[Math.floor(s.seed[3]*ok.length)]:'#f3c623'}
+function rays(cx,cy,r,c){g.fillStyle=c;const n=11;for(let i=0;i<n;i++){const a=Math.PI+(i+.25)/n*Math.PI;g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,r,a,a+Math.PI/n/2);g.closePath();g.fill()}}
 function flames(s,cx,base,w,h){const n=9,gr=g.createLinearGradient(0,base-h,0,base);gr.addColorStop(0,'#fff36b');gr.addColorStop(.45,'#ff8a00');gr.addColorStop(1,'#d0140f');g.fillStyle=gr;for(let i=0;i<n;i++){const x0=cx-w/2+i*w/n-w/n*.4,x1=x0+w/n*1.8,hh=h*(.5+s.seed[i]*.5),px=(x0+x1)/2+(s.seed[i+10]-.5)*w/n;g.beginPath();g.moveTo(x0,base);g.quadraticCurveTo(x0,base-hh*.55,px,base-hh);g.quadraticCurveTo(x1,base-hh*.55,x1,base);g.closePath();g.fill()}}
 function sparkle(x,y,r,c){g.fillStyle=c;g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?r*.22:r;g.lineTo(x+q*Math.cos(a-Math.PI/2),y+q*Math.sin(a-Math.PI/2))}g.closePath();g.fill()}
 function star(x,y,r,c){g.fillStyle=c;g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.42:r;g.lineTo(x+q*Math.cos(a),y+q*Math.sin(a))}g.closePath();g.fill()}
@@ -775,7 +778,7 @@ const LAY={
   text((s.x.dates||[]).join('  •  '),s.subFont,CX,b2+8,420,26,{fill:s.ink});
  },
  rap(s){
-  if(s.bg==='flames')flames(s,CX,720,520,380);else if(s.bg==='rays')rays(CX,540,330,s.ink2);
+  if(s.bg==='flames')flames(s,CX,720,520,380);else if(s.bg==='rays')rays(CX,540,330,rayColor(s));
   const src=s.img||demo,pc=prep(src,300,360,s);
   [[-1,375,575,190,240,-.17],[1,625,575,190,240,.15]].forEach(([d,cx,cy,w,h,rot])=>{g.save();g.translate(cx,cy);g.rotate(rot);if(s.cut){const c2=prep(src,w*1.3,h*1.3,s,'contain');g.drawImage(c2,-w*.65,-h*.65);g.restore();return}g.fillStyle='#fff';g.fillRect(-w/2-9,-h/2-9,w+18,h+18);g.drawImage(pc,d<0?0:300-w,60,w,h,-w/2,-h/2,w,h);g.restore()});
   IMG(s,CX,545,250,300,{shape:'photo'});
@@ -801,7 +804,7 @@ const LAY={
   if(s.x.year)text(`EST. ${s.x.year}`,s.subFont,CX,800,300,30,{fill:s.ink});
  },
  souvenir(s){
-  if(s.bg==='rays'){g.globalAlpha=.5;rays(CX,555,250,s.ink2);g.globalAlpha=1}
+  if(s.bg==='rays'){g.globalAlpha=.5;rays(CX,555,250,rayColor(s));g.globalAlpha=1}
   const sw=s.frame==='oval'?320:300,sh=s.frame==='circle'?300:250;
   const ib=IMG(s,CX,555,sw,sh,{stroke:s.ink,lw:6});
   arc(s.mainText,s.font,90,CX,650,320,1.75,{fill:s.ink,sc:contrastOn(s.ink)===s.ink2?s.ink2:contrastOn(s.ink),sw:.12});
