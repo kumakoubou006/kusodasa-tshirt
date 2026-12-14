@@ -912,7 +912,7 @@ function fitMobile(){
 addEventListener('resize',fitMobile);if(window.visualViewport)visualViewport.addEventListener('resize',fitMobile);
 /* ---- Xで共有 ---- */
 const SITE='https://kumakoubou006.github.io/kusodasa-tshirt/';
-const postText=s=>`【${RAR[s.rar||0][0]}】クソダサTシャツ製造機で「${s.mainText}」が出た\n${s.jaPrint?'英訳':'意味'}：${s.mainJa}\n#クソダサTシャツ製造機`;
+const postText=s=>`【${RAR[s.rar||0][0]}】クソダサTシャツ製造機で「${s.mainText}」が出た\n${s.jaPrint?'英訳':'意味'}：${(s.mainJa||'').replace('（手入力のため直訳）','')}\n#クソダサTシャツ製造機`;
 function showResult(s){
   const r=RAR[s.rar||0];$('rRar').textContent=r[0];$('rRar').style.setProperty('--rc',r[1]);$('rRar').classList.toggle('ur',s.rar===4);$('rStars').textContent=r[2];
   $('rGenre').textContent=GEN[s.g].name;
@@ -937,7 +937,10 @@ async function render(s,push){
   draw(s);
   $('out').src=main.toDataURL('image/png');$('out').hidden=false;$('empty').hidden=true;$('cap').hidden=false;
   $('cap').textContent=GEN[s.g].name+(s.img?'':'（サンプル画像）');
-  $('main').value=s.mainText;$('sub').value=s.subText||'';
+  /* 日本語Tのときは、メイン欄＝日本語の本文、サブ欄＝下に添える英訳 */
+  $('main').value=s.mainText;$('sub').value=(s.g==='jp'?s.mainJa:s.subText)||'';
+  $('main').closest('label').firstChild.textContent=s.g==='jp'?'日本語の本文（書き換えOK）':'メインの英文（書き換えOK）';
+  $('sub').closest('label').firstChild.textContent=s.g==='jp'?'下に添える英訳':'サブの英文';
   showResult(s);
   if(push){
     const t=mk(176,194);t.getContext('2d').drawImage(main,0,0,176,194);
@@ -988,7 +991,7 @@ $('rText').addEventListener('click',()=>pull(()=>devTry(()=>{const s={...state,x
 $('rDesign').addEventListener('click',()=>pull(()=>{const g0=state.jaPrint?'jp':($('genre').value||state.g);const s=rollDesign(g0,state.x);s.img=img;s.cut=imgCut;if(g0===state.g){for(const k of['mainText','mainJa','subText','subJa','manual','kind','tier','jaPrint'])s[k]=state[k]}else rollText(s);return s}));
 $('genre').addEventListener('change',()=>{const v=$('genre').value;msg(v?`ジャンルを「${GEN[v].name}」に固定しました。ガチャる！を押してね`:'ジャンルを全ジャンルから抽選に戻しました')});
 let deb;
-const onEdit=()=>{if(checkSecret())return;state.mainText=$('main').value;state.subText=$('sub').value;state.mainJa=gloss(state.mainText)+'（手入力のため直訳）';state.jaPrint=false;state.subJa=state.subText?gloss(state.subText):'';clearTimeout(deb);deb=setTimeout(()=>render(state,false),150)};
+const onEdit=()=>{if(checkSecret())return;if(state.g==='jp'){state.mainText=$('main').value;state.mainJa=$('sub').value;clearTimeout(deb);deb=setTimeout(()=>render(state,false),150);return}state.mainText=$('main').value;state.subText=$('sub').value;state.mainJa=gloss(state.mainText)+'（手入力のため直訳）';state.jaPrint=false;state.subJa=state.subText?gloss(state.subText):'';clearTimeout(deb);deb=setTimeout(()=>render(state,false),150)};
 $('main').addEventListener('input',onEdit);$('sub').addEventListener('input',onEdit);
 $('hist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state={...hist[+b.dataset.i].s};render(state,false)});
 $('copy').addEventListener('click',async()=>{const t=[`${state.mainText}（${state.mainJa}）`,state.subText?`${state.subText}（${state.subJa}）`:''].filter(Boolean).join('\n');try{await navigator.clipboard.writeText(t);msg('コピーしました')}catch(e){msg('コピーできませんでした')}});
